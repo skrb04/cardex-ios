@@ -33,7 +33,7 @@ import { hasBannedLanguage } from "@/lib/moderation";
 import { getSharedSpot } from "@/lib/spots.functions";
 import { ClanCrest } from "@/components/ClanCrest";
 import { cn } from "@/lib/utils";
-import type { ClanOverview } from "@/lib/clanTypes";
+import type { ClanOverview, ClanRequest } from "@/lib/clanTypes";
 
 const NoClanPanel = lazy(() =>
   import("@/components/clan/NoClanPanel").then((m) => ({ default: m.NoClanPanel })),
@@ -630,6 +630,34 @@ function ClanHubPage() {
     onError: (error: Error) => toast.error(error.message),
   });
 
+  // Anyone in the clan can see a pending join request in the chat timeline,
+  // but only a leader/coleader can act on it — respond_to_clan_request()
+  // enforces that server-side too, this is just the client-side gate for the
+  // buttons themselves.
+  const canReviewRequests = myRole === "leader" || myRole === "coleader";
+
+  const respondRequest = useMutation({
+    mutationFn: async (input: { requestId: string; accept: boolean }) => {
+      const { data, error } = await supabase.rpc("respond_to_clan_request", {
+        _request_id: input.requestId,
+        _accept: input.accept,
+      });
+      if (error) throw new Error(error.message);
+      if (data === "forbidden") throw new Error("You don't have permission to do that");
+      if (data === "not_found") throw new Error("That request is gone");
+      if (data === "already_handled") throw new Error("Already handled");
+      if (data === "already_in_clan") throw new Error("That spotter already joined a clan");
+      if (data === "clan_full") throw new Error("Clan is full (50 members max)");
+      return data as string;
+    },
+    onSuccess: (outcome) => {
+      toast.success(outcome === "accepted" ? "Request accepted" : "Request declined");
+      void queryClient.invalidateQueries({ queryKey: ["clan"] });
+      void queryClient.invalidateQueries({ queryKey: ["clan-cars"] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
   const timeline = useMemo(() => {
     const chat = (messages.data ?? []).map((row) => ({
       kind: "chat" as const,
@@ -643,16 +671,23 @@ function ClanHubPage() {
       at: row.last_spotted_at,
       row,
     }));
-    return [...chat, ...catches].sort(
+    const requests = (overview.data?.requests ?? []).map((row) => ({
+      kind: "request" as const,
+      key: `r-${row.id}`,
+      at: row.createdAt,
+      row,
+    }));
+    return [...chat, ...catches, ...requests].sort(
       (a, b) => new Date(a.at).getTime() - new Date(b.at).getTime(),
     );
-  }, [messages.data, cars.data]);
+  }, [messages.data, cars.data, overview.data?.requests]);
 
   const timelineWithDividers = useMemo(() => {
     const out: Array<
       | { kind: "day"; key: string; at: string; label: string }
       | { kind: "chat"; key: string; at: string; row: MessageRow }
       | { kind: "catch"; key: string; at: string; row: ClanCarRow }
+      | { kind: "request"; key: string; at: string; row: ClanRequest }
     > = [];
     let lastDate = "";
     for (const item of timeline) {
@@ -824,6 +859,57 @@ function ClanHubPage() {
                     Tap to peek
                   </p>
                 </button>
+              </li>
+            );
+          }
+
+          if (item.kind === "request") {
+            return (
+              <li
+                key={item.key}
+                className="rounded-xl border border-primary/50 bg-primary/10 px-3 py-2.5"
+              >
+                <p className="flex items-center gap-1.5 font-data text-[0.55rem] uppercase text-primary">
+                  <UserPlus className="size-3" aria-hidden="true" />
+                  Join request · {formatTime12Hour(item.at)}
+                </p>
+                <p className="mt-1 text-sm">
+                  <NameButton
+                    id={item.row.userId}
+                    name={item.row.displayName || "A spotter"}
+                    meId={meId}
+                    onOpen={openPerson}
+                  />{" "}
+                  wants to join the clan
+                </p>
+                {canReviewRequests ? (
+                  <div className="mt-2.5 flex gap-2">
+                    <button
+                      type="button"
+                      disabled={respondRequest.isPending}
+                      onClick={() =>
+                        respondRequest.mutate({ requestId: item.row.id, accept: true })
+                      }
+                      className="tech-button flex-1 bg-primary px-3 py-2 text-[0.6rem] text-primary-foreground disabled:opacity-50"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      disabled={respondRequest.isPending}
+                      onClick={() =>
+                        respondRequest.mutate({ requestId: item.row.id, accept: false })
+                      }
+                      className="tech-button flex-1 border border-border px-3 py-2 text-[0.6rem] text-muted-foreground disabled:opacity-50"
+                    >
+                      Decline
+                    </button>
+                  </div>
+                ) : (
+                  <p className="mt-1 font-data text-[0.55rem] uppercase tracking-wide text-muted-foreground">
+                    Waiting on a clan leader to respond
+                  </p>
+                )}
               </li>
             );
           }
