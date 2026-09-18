@@ -1,18 +1,18 @@
 import supercarCrest from "@/assets/clan-crest.png";
-import classicCrest from "@/assets/clan-crest-classic.png.asset.json";
-import muscleCrest from "@/assets/clan-crest-muscle.png.asset.json";
-import offroadCrest from "@/assets/clan-crest-offroad.png.asset.json";
-import tunerCrest from "@/assets/clan-crest-tuner.png.asset.json";
+import classicCrest from "@/assets/clan-crest-classic.webp";
+import muscleCrest from "@/assets/clan-crest-muscle.webp";
+import offroadCrest from "@/assets/clan-crest-offroad.webp";
+import tunerCrest from "@/assets/clan-crest-tuner.webp";
 
 export const CLAN_CREST_KEYS = ["supercar", "muscle", "tuner", "offroad", "classic"] as const;
 export type ClanCrestKey = (typeof CLAN_CREST_KEYS)[number];
 
 export const CLAN_CREST_OPTIONS: { key: ClanCrestKey; label: string; source: string }[] = [
   { key: "supercar", label: "Supercar", source: supercarCrest },
-  { key: "muscle", label: "Muscle", source: muscleCrest.url },
-  { key: "tuner", label: "Tuner", source: tunerCrest.url },
-  { key: "offroad", label: "Off-road", source: offroadCrest.url },
-  { key: "classic", label: "Classic", source: classicCrest.url },
+  { key: "muscle", label: "Muscle", source: muscleCrest },
+  { key: "tuner", label: "Tuner", source: tunerCrest },
+  { key: "offroad", label: "Off-road", source: offroadCrest },
+  { key: "classic", label: "Classic", source: classicCrest },
 ];
 
 const recoloredCrests = new Map<string, string>();
