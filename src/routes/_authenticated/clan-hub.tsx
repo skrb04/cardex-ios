@@ -631,10 +631,10 @@ function ClanHubPage() {
   });
 
   // Anyone in the clan can see a pending join request in the chat timeline,
-  // but only a leader/coleader can act on it — respond_to_clan_request()
-  // enforces that server-side too, this is just the client-side gate for the
-  // buttons themselves.
-  const canReviewRequests = myRole === "leader" || myRole === "coleader";
+  // but only a promoted member (leader/coleader/admin) can act on it —
+  // respond_to_clan_request() enforces that server-side too, this is just
+  // the client-side gate for the buttons themselves.
+  const canReviewRequests = canModerate;
 
   const respondRequest = useMutation({
     mutationFn: async (input: { requestId: string; accept: boolean }) => {
@@ -1128,7 +1128,7 @@ function ClanHubPage() {
               const canMute = myRole === "leader" || (!targetIsMod && canModerate);
               const canSetRole = myRole === "leader" && target.role !== "leader";
               const canKick =
-                (myRole === "leader" || myRole === "coleader") && target.role !== "leader";
+                target.role !== "leader" && (myRole === "leader" || (!targetIsMod && canModerate));
               const close = () => {
                 setMemberAction(null);
                 setConfirmKick(false);
