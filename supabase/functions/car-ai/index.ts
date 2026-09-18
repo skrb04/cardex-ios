@@ -5,14 +5,18 @@
  * build needs, via a JSON body discriminator, so they share one auth check
  * and one CORS / OpenAI-call boilerplate:
  *
- *   { "action": "identify",     "photoDataUrls": string[] }               -> IdentifyResult
- *   { "action": "resolveStats", "make": string, "model": string, "year": string | null } -> ResolvedStats | null
- *   { "action": "research",     "make": string, "model": string, "year": string | null } -> ResearchedCar | null
+ *   { "action": "identify",      "photoDataUrls": string[] }               -> IdentifyResult
+ *   { "action": "resolveStats",  "make": string, "model": string, "year": string | null } -> ResolvedStats | null
+ *   { "action": "research",      "make": string, "model": string, "year": string | null } -> ResearchedCar | null
+ *   { "action": "resolveVehicle", "make": string, "model": string, "year": string }       -> { stats, researched }
  *
  * Ports the logic of:
  *   - src/lib/identify.functions.ts (`identifyCar`)
  *   - src/lib/carStats.server.ts (`resolveCarStats`)
  *   - src/lib/carResearch.server.ts (`researchCar`)
+ *   - the vehicle-identity resolution chain inside src/lib/spots.functions.ts's
+ *     `updateSpotCar` (registry verification, AutoDex match, AI research, then
+ *     spec-database/AI fallback) — used when a spotter renames a card
  *
  * The AI provider is switched from the web app's Lovable AI gateway to
  * OpenAI's Chat Completions API directly (see ../_shared/openai.ts), since
@@ -29,7 +33,9 @@ import { AuthError, requireUser } from "../_shared/auth.ts";
 import { OpenAIError } from "../_shared/openai.ts";
 import { identifyCar } from "../_shared/lib/identify.ts";
 import { resolveCarStats } from "../_shared/lib/carStats.ts";
-import { researchCar } from "../_shared/lib/carResearch.ts";
+import { researchCar, type ResearchedCar } from "../_shared/lib/carResearch.ts";
+import { verifyVehicle } from "../_shared/lib/vehicleRef.ts";
+import { matchKnownCar } from "../_shared/lib/carKnowledge.ts";
 
 const IdentifyBody = z.object({
   action: z.literal("identify"),
@@ -50,11 +56,87 @@ const ResearchBody = z.object({
   year: z.string().max(20).nullable(),
 });
 
+const ResolveVehicleBody = z.object({
+  action: z.literal("resolveVehicle"),
+  make: z.string().min(1).max(60),
+  model: z.string().min(1).max(80),
+  year: z.string().max(20),
+});
+
 const RequestBody = z.discriminatedUnion("action", [
   IdentifyBody,
   ResolveStatsBody,
   ResearchBody,
+  ResolveVehicleBody,
 ]);
+
+interface ResolveVehicleStats {
+  rarity: string | null;
+  hp: number | null;
+  zeroToSixty: number | null;
+  topSpeed: number | null;
+  engine: string | null;
+  drivetrain: string | null;
+}
+
+async function resolveVehicle(
+  make: string,
+  model: string,
+  year: string,
+): Promise<{ stats: ResolveVehicleStats; researched: ResearchedCar | null }> {
+  const verified = await verifyVehicle({ make, model, year });
+
+  // Does the AutoDex already know this exact model? A verified record beats
+  // every other source, so it is checked first. If it is missing, research the
+  // car so the record can be reviewed and added — then every later scan matches.
+  const yearNumber = /^\d{4}$/.test(year) ? Number(year) : null;
+  const known = await matchKnownCar(make, model, yearNumber);
+  let researched: ResearchedCar | null = null;
+  if (!known) {
+    researched = await researchCar(make, model, year || null);
+  }
+
+  // Only fall back to the static catalog / gateway lookup when neither the
+  // AutoDex nor fresh research knows the model — those generic matches can
+  // land on a base trim ("911" for a "911 Targa 4 GTS").
+  const resolved =
+    known || researched
+      ? null
+      : ((await resolveCarStats(make, model, year)) ??
+        (verified.verified ? await resolveCarStats(verified.make, verified.model, year) : null));
+
+  // A rename replaces the card outright: the new identity is authoritative, so
+  // no figure from the previous vehicle is ever inherited. Anything the new
+  // source does not know is cleared rather than left behind.
+  const stats: ResolveVehicleStats = known
+    ? {
+        rarity: known.rarity ?? null,
+        hp: known.hp ?? null,
+        zeroToSixty: known.zeroToSixty ?? null,
+        topSpeed: known.topSpeed ?? null,
+        engine: known.engine ?? null,
+        drivetrain: known.drivetrain ?? null,
+      }
+    : researched
+      ? {
+          rarity: researched.rarity ?? null,
+          hp: researched.horsepower ?? null,
+          zeroToSixty: researched.zero_to_sixty_seconds ?? null,
+          topSpeed: researched.top_speed_mph ?? null,
+          engine: researched.engine ?? null,
+          drivetrain: researched.drivetrain ?? null,
+        }
+      : {
+          rarity: resolved?.rarity ?? null,
+          hp: resolved?.hp ?? null,
+          zeroToSixty: resolved?.zeroToSixty ?? null,
+          topSpeed: resolved?.topSpeed ?? null,
+          engine: resolved?.engine ?? null,
+          drivetrain: resolved?.drivetrain ?? null,
+        };
+
+  return { stats, researched };
+}
 
 Deno.serve(async (req) => {
   const preflight = handlePreflight(req);
@@ -88,8 +170,13 @@ Deno.serve(async (req) => {
       return jsonResponse(result);
     }
 
-    // body.action === "research"
-    const result = await researchCar(body.make, body.model, body.year);
+    if (body.action === "research") {
+      const result = await researchCar(body.make, body.model, body.year);
+      return jsonResponse(result);
+    }
+
+    // body.action === "resolveVehicle"
+    const result = await resolveVehicle(body.make, body.model, body.year);
     return jsonResponse(result);
   } catch (err) {
     if (err instanceof AuthError) {
