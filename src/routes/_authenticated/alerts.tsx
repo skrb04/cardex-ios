@@ -1,0 +1,192 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Bell, BellRing, Check, Handshake, Trophy, UserPlus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { useNotifications } from "@/hooks/useNotifications";
+import {
+  dismissNotification,
+  enablePopups,
+  markAllRead,
+  popupState,
+  syncSeenNow,
+  type PermissionState,
+} from "@/lib/notifications";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authenticated/alerts")({
+  head: () => ({
+    meta: [
+      { title: "Alerts — Cardex" },
+      {
+        name: "description",
+        content:
+          "Friend requests, trade offers and the daily Car of the Day pick, all in one place.",
+      },
+      { property: "og:title", content: "Alerts — Cardex" },
+      {
+        property: "og:description",
+        content: "Friend requests, trade offers and the daily Car of the Day pick.",
+      },
+    ],
+  }),
+  component: AlertsPage,
+});
+
+const icons: Record<string, typeof Bell> = {
+  friend_request: UserPlus,
+  friend_accepted: UserPlus,
+  trade_offer: Handshake,
+  trade_accepted: Handshake,
+  trade_declined: Handshake,
+  car_of_the_day: Trophy,
+};
+
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.round(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.round(hours / 24)}d ago`;
+}
+
+function AlertsPage() {
+  const queryClient = useQueryClient();
+  const { items, isLoading } = useNotifications();
+  const [permission, setPermission] = useState<PermissionState>("default");
+
+  useEffect(() => setPermission(popupState()), []);
+
+  // opening this screen counts as seeing everything
+  useEffect(() => {
+    if (!items.length) return;
+    syncSeenNow(items);
+    if (items.some((n) => !n.readAt)) {
+      void markAllRead().then(() => queryClient.invalidateQueries({ queryKey: ["notifications"] }));
+    }
+  }, [items, queryClient]);
+
+  const askForPopups = async () => {
+    const result = await enablePopups();
+    setPermission(result);
+    if (result === "granted")
+      toast.success("Pop-ups on", { description: "You'll get a pop-up when something happens." });
+    else if (result === "denied")
+      toast.error("Pop-ups blocked", {
+        description: "Turn notifications back on for this site in your browser settings.",
+      });
+    else if (result === "in-iframe")
+      toast("Open the app in its own tab", {
+        description:
+          "Pop-ups only work outside the preview window — add Cardex to your home screen for the best result.",
+      });
+    else if (result === "unsupported")
+      toast("Not supported here", {
+        description: "This browser can't show pop-ups. Alerts still show up on this screen.",
+      });
+  };
+
+  const remove = async (id: string) => {
+    await dismissNotification(id);
+    void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+  };
+
+  return (
+    <main className="px-4 pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+      <Link
+        to="/feed"
+        className="inline-flex items-center gap-2 font-data text-[0.65rem] font-bold uppercase text-muted-foreground"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" /> Home
+      </Link>
+      <p className="mt-4 font-data text-[0.6rem] font-bold uppercase text-accent">
+        Signals // Live
+      </p>
+      <h1 className="mt-1 font-display text-3xl font-bold uppercase">Alerts</h1>
+
+      {permission !== "granted" ? (
+        <button
+          type="button"
+          onClick={() => void askForPopups()}
+          className="tech-panel mt-5 flex w-full items-center gap-3 px-4 py-3 text-left"
+        >
+          <BellRing className="size-5 text-primary" aria-hidden="true" />
+          <span className="flex-1">
+            <span className="block font-display text-sm font-bold uppercase">Turn on pop-ups</span>
+            <span className="block font-data text-[0.65rem] text-muted-foreground">
+              Get a pop-up on your phone for friend requests, trades and the daily pick.
+            </span>
+          </span>
+        </button>
+      ) : (
+        <p className="mt-5 flex items-center gap-2 font-data text-[0.65rem] uppercase text-accent">
+          <Check className="size-4" aria-hidden="true" /> Pop-ups are on
+        </p>
+      )}
+
+      <section className="mt-6 space-y-3">
+        {isLoading && items.length === 0 ? (
+          <p className="font-data text-[0.7rem] text-muted-foreground">Loading your alerts…</p>
+        ) : items.length === 0 ? (
+          <div className="tech-panel px-4 py-8 text-center">
+            <Bell className="mx-auto size-6 text-muted-foreground" aria-hidden="true" />
+            <p className="mt-3 font-display text-sm font-bold uppercase">Nothing yet</p>
+            <p className="mt-1 font-data text-[0.65rem] text-muted-foreground">
+              Friend requests, trade offers and the daily Car of the Day will show up here.
+            </p>
+          </div>
+        ) : (
+          items.map((item) => {
+            const Icon = icons[item.kind] ?? Bell;
+            const body = (
+              <span className="flex flex-1 items-start gap-3">
+                <Icon
+                  className={cn(
+                    "mt-0.5 size-5",
+                    item.readAt ? "text-muted-foreground" : "text-primary",
+                  )}
+                  aria-hidden="true"
+                />
+                <span className="flex-1">
+                  <span className="block font-display text-sm font-bold uppercase leading-tight">
+                    {item.title}
+                  </span>
+                  {item.body ? (
+                    <span className="mt-0.5 block font-data text-[0.65rem] text-muted-foreground">
+                      {item.body}
+                    </span>
+                  ) : null}
+                  <span className="mt-1 block font-data text-[0.55rem] uppercase text-muted-foreground">
+                    {timeAgo(item.createdAt)}
+                  </span>
+                </span>
+              </span>
+            );
+            return (
+              <div key={item.id} className="tech-panel flex items-start gap-2 px-4 py-3">
+                {item.link ? (
+                  <Link to={item.link} preload="intent" className="flex flex-1">
+                    {body}
+                  </Link>
+                ) : (
+                  body
+                )}
+                <button
+                  type="button"
+                  onClick={() => void remove(item.id)}
+                  aria-label="Dismiss alert"
+                  className="mt-0.5 text-muted-foreground transition-colors duration-200 hover:text-primary"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })
+        )}
+      </section>
+    </main>
+  );
+}

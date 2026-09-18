@@ -1,0 +1,592 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Cardex design system — Midnight Velocity Tech.
+ * All colors are oklch tokens. Never hardcode color utilities in components.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-rarity-common: var(--rarity-common);
+  --color-rarity-uncommon: var(--rarity-uncommon);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-exotic: var(--rarity-exotic);
+  --color-rarity-legendary: var(--rarity-legendary);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: oklch(0.105 0.008 286);
+  --foreground: oklch(0.97 0.006 286);
+  --surface: oklch(0.17 0.012 286);
+  --surface-foreground: oklch(0.97 0.006 286);
+  --card: oklch(0.17 0.012 286);
+  --card-foreground: oklch(0.97 0.006 286);
+  --popover: oklch(0.15 0.012 286);
+  --popover-foreground: oklch(0.97 0.006 286);
+  --primary: oklch(0.67 0.28 328);
+  --primary-foreground: oklch(0.98 0.01 328);
+  --secondary: oklch(0.22 0.014 286);
+  --secondary-foreground: oklch(0.97 0.006 286);
+  --muted: oklch(0.205 0.012 286);
+  --muted-foreground: oklch(0.65 0.02 286);
+  --accent: oklch(0.82 0.14 200);
+  --accent-foreground: oklch(0.12 0.02 220);
+  --destructive: oklch(0.62 0.22 20);
+  --destructive-foreground: oklch(0.98 0.005 250);
+  --border: oklch(0.28 0.015 286);
+  --input: oklch(0.31 0.02 286);
+  --ring: oklch(0.67 0.28 328);
+  --chart-1: oklch(0.67 0.28 328);
+  --chart-2: oklch(0.82 0.14 200);
+  --chart-3: oklch(0.7 0.19 330);
+  --chart-4: oklch(0.72 0.18 145);
+  --chart-5: oklch(0.68 0.2 25);
+  --sidebar: oklch(0.125 0.01 286);
+  --sidebar-foreground: oklch(0.97 0.006 286);
+  --sidebar-primary: oklch(0.67 0.28 328);
+  --sidebar-primary-foreground: oklch(0.98 0.01 328);
+  --sidebar-accent: oklch(0.22 0.014 286);
+  --sidebar-accent-foreground: oklch(0.97 0.006 286);
+  --sidebar-border: oklch(0.28 0.015 286);
+  --sidebar-ring: oklch(0.67 0.28 328);
+
+  --rarity-common: oklch(0.75 0.02 250);
+  --rarity-uncommon: oklch(0.76 0.17 150);
+  --rarity-exotic: oklch(0.72 0.2 330);
+  --rarity-rare: oklch(0.75 0.15 225);
+  --rarity-legendary: oklch(0.83 0.17 85);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    letter-spacing: 0;
+    /* iPhone notch / Dynamic Island + rounded corners */
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    overscroll-behavior-y: none;
+  }
+}
+
+@utility safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+@utility safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@keyframes splash-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@utility app-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent 62%
+    ),
+    var(--background);
+
+  & img {
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 1.25rem;
+    animation: splash-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@utility font-data {
+  font-family: var(--font-mono);
+}
+
+@utility font-bebas {
+  font-family: "Bebas Neue", ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility tech-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--accent) 5%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@utility tech-panel {
+  position: relative;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
+}
+
+@utility tech-button {
+  border-radius: 0.375rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+@utility screen-noise {
+  position: relative;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: linear-gradient(
+      transparent 50%,
+      color-mix(in oklab, var(--foreground) 45%, transparent) 50%
+    );
+    background-size: 100% 3px;
+  }
+}
+
+/* Holographic foil sweep used on card faces; intensity scales with rarity. */
+@utility foil {
+  position: relative;
+  overflow: hidden;
+}
+
+@utility foil-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    color-mix(in oklch, white 22%, transparent) 45%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  animation: foil-sweep 4.5s ease-in-out infinite;
+}
+
+@keyframes foil-sweep {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  85%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes identify-resolve {
+  0% {
+    opacity: 0;
+    transform: scale(1.12);
+    filter: blur(16px) saturate(0.4);
+  }
+  45% {
+    opacity: 0.82;
+    filter: blur(3px) saturate(1.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.02);
+    filter: blur(0) saturate(1);
+  }
+}
+
+@keyframes hologram-ghost {
+  0%,
+  100% {
+    opacity: 0.05;
+    transform: translateX(-3px);
+  }
+  48% {
+    opacity: 0.18;
+    transform: translateX(3px);
+  }
+  52% {
+    opacity: 0.04;
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes hologram-flicker {
+  0%,
+  16%,
+  19%,
+  63%,
+  66%,
+  100% {
+    opacity: 0.14;
+  }
+  17%,
+  64% {
+    opacity: 0.32;
+  }
+}
+
+@keyframes hologram-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  55%,
+  100% {
+    transform: translateX(135%);
+  }
+}
+
+@keyframes identify-orbit {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25) rotate(180deg);
+  }
+}
+
+@keyframes identify-core {
+  0%,
+  100% {
+    transform: scale(0.88);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+  50% {
+    transform: scale(1);
+    box-shadow: 0 0 42px color-mix(in oklab, var(--accent) 70%, transparent);
+  }
+}
+
+@keyframes identify-dot {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.65);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@utility identify-resolve {
+  animation: identify-resolve 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility hologram-stage {
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--accent) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--accent) 8%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 30px 30px;
+    mask-image: radial-gradient(circle at center, black 5%, transparent 74%);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 3px,
+      color-mix(in oklab, var(--accent) 11%, transparent) 4px
+    );
+    mix-blend-mode: screen;
+    animation: hologram-flicker 2.8s steps(1) infinite;
+  }
+}
+
+@utility hologram-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  animation: hologram-ghost 1.9s steps(2) infinite;
+}
+
+@utility hologram-ghost-cyan {
+  filter: grayscale(1) sepia(1) saturate(7) hue-rotate(130deg) brightness(1.25);
+}
+
+@utility hologram-ghost-pink {
+  filter: grayscale(1) sepia(1) saturate(8) hue-rotate(260deg) brightness(1.2);
+  animation-delay: 0.13s;
+}
+
+@utility hologram-glow {
+  position: absolute;
+  width: min(86vw, 23rem);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--accent) 18%, transparent),
+    transparent 66%
+  );
+  filter: blur(20px);
+}
+
+@utility identify-orbit {
+  position: absolute;
+  border: 2px solid color-mix(in oklab, var(--primary) 72%, transparent);
+  border-left-color: var(--accent);
+  border-radius: 9999px;
+  animation: identify-orbit 1.8s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+
+@utility identify-orbit-outer {
+  width: 13rem;
+  height: 13rem;
+}
+
+@utility identify-orbit-wide {
+  width: 18rem;
+  height: 18rem;
+  border-style: dashed;
+  border-color: color-mix(in oklab, var(--accent) 25%, transparent);
+  animation-duration: 5s;
+}
+
+@utility identify-orbit-inner {
+  width: 8rem;
+  height: 8rem;
+  animation-delay: 0.35s;
+}
+
+@utility identify-core {
+  display: flex;
+  width: 4.5rem;
+  height: 4.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accent);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--background) 85%, transparent);
+  animation: identify-core 1.2s ease-in-out infinite;
+}
+
+@utility hologram-reticle {
+  position: relative;
+  display: flex;
+  width: 9.5rem;
+  height: 9.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+@utility hologram-corner {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-color: var(--accent);
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--accent) 75%, transparent));
+}
+
+@utility hologram-tag {
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  padding: 0.4rem 0.55rem;
+  background: color-mix(in oklab, var(--background) 62%, transparent);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  line-height: 1.45;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+
+  & strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+}
+
+@utility hologram-progress {
+  animation: hologram-progress 1.7s ease-in-out infinite;
+}
+
+@utility identify-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  animation: identify-dot 1.2s ease-in-out infinite;
+
+  &:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.36s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identify-resolve,
+  .identify-orbit,
+  .identify-core,
+  .identify-dot,
+  .hologram-ghost,
+  .hologram-progress {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+
+  .hologram-stage::after {
+    animation: none;
+  }
+}
+
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    transform: rotateY(90deg) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@utility card-reveal {
+  animation: card-reveal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility page-enter {
+  animation: page-enter 0.26s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
