@@ -1584,17 +1584,19 @@ function ClanHubPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowBoard(false);
-                      setSettingsOpen(true);
-                    }}
-                    className="tech-button mt-3 flex w-full items-center justify-center gap-2 border border-border px-3 py-2.5 text-[0.6rem] text-muted-foreground"
-                  >
-                    <Settings className="size-4" aria-hidden="true" />
-                    Clan settings
-                  </button>
+                  {myRole === "leader" ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowBoard(false);
+                        setSettingsOpen(true);
+                      }}
+                      className="tech-button mt-3 flex w-full items-center justify-center gap-2 border border-border px-3 py-2.5 text-[0.6rem] text-muted-foreground"
+                    >
+                      <Settings className="size-4" aria-hidden="true" />
+                      Clan settings
+                    </button>
+                  ) : null}
                 </div>
 
                 <div className="mt-3 flex items-center justify-between gap-2 px-4">
