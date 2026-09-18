@@ -267,7 +267,7 @@ function ScanPage() {
   }
 
   return (
-    <main className="px-4 pt-7">
+    <main className="h-full overflow-y-auto px-4 pt-7">
       <input
         ref={inputRef}
         type="file"
@@ -417,13 +417,6 @@ function ScanPage() {
             className="tech-button mt-3 flex w-full items-center justify-center gap-2 bg-accent text-accent-foreground py-3 text-xs"
           >
             <Camera className="size-3.5" aria-hidden="true" /> Take a new photo
-          </button>
-          <button
-            type="button"
-            onClick={reset}
-            className="tech-button mt-3 flex w-full items-center justify-center gap-2 border border-border py-3 text-xs"
-          >
-            <RefreshCw className="size-3.5" aria-hidden="true" /> Scan another
           </button>
         </div>
       )}
@@ -758,7 +751,7 @@ function ConfirmView({
   const selected = candidates.find((candidate) => candidate.key === selectedKey) ?? null;
 
   return (
-    <main className="px-4 pb-32 pt-7">
+    <main className="h-full overflow-y-auto px-4 pb-32 pt-7">
       <p className="text-center font-data text-[0.6rem] font-bold uppercase tracking-[0.2em] text-accent">
         Match · AutoDex library
       </p>
