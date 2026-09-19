@@ -95,6 +95,12 @@ function pointsFor(rarity: string | null) {
   return RARITY_POINTS[(rarity ?? "common").toLowerCase()] ?? 10;
 }
 
+/** leader > coleader > admin > member — used to gate who can delete whose chat messages. */
+const CLAN_ROLE_RANK: Record<string, number> = { leader: 4, coleader: 3, admin: 2, member: 1 };
+function clanRoleRank(role: string | null | undefined): number {
+  return role ? (CLAN_ROLE_RANK[role] ?? 0) : 0;
+}
+
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.round(diff / 60000);
@@ -1034,7 +1040,8 @@ function ClanHubPage() {
                     {item.row.role && item.row.role !== "member" ? ` · ${item.row.role}` : ""} ·{" "}
                     {formatTime12Hour(item.at)}
                   </p>
-                  {item.row.user_id === meId || canModerate ? (
+                  {canModerate &&
+                  (item.row.user_id === meId || clanRoleRank(myRole) > clanRoleRank(item.row.role)) ? (
                     <button
                       type="button"
                       onClick={() =>
