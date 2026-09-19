@@ -62,9 +62,16 @@ For the most prominent vehicle in the photo report:
 - the paint colour of this exact car, as a short everyday description (e.g. "Blue",
   "Pearl white", "Matte black", "Bright orange wrap")
 - modifications or anything that makes this individual car look different from a
-  factory example: aftermarket wheels, body kit, wing/spoiler, wrap, lowered or lifted
-  stance, exhaust, roof rack, livery, visible damage. Keep it to a short phrase such as
-  "Aftermarket bronze wheels, lowered". Return an empty string when it looks stock.
+  factory example. Look closely at every part of the car, not just the obvious ones —
+  wheels/tyres, body (kit, widebody, splitter, canards), wing/spoiler/duckbill, wrap or
+  custom paint/livery, ride height (lowered or lifted), exhaust tips, roof rack, tow
+  hook/strap, window tint (glass or taillights), rain guards/window visors, badges or
+  emblems that have been swapped, removed or blacked out, aftermarket lighting, and any
+  visible damage. List every one you can see as a short comma-separated phrase, e.g.
+  "Aftermarket bronze wheels, lowered, tinted windows, tow hook". Only return an empty
+  string when the car genuinely looks like an unmodified factory example — do not leave
+  it blank just because the changes are small or you are not fully certain what a part is
+  called; describe what you see instead.
 - a rarity tier for a card game, judged by how often a spotter would see it on public roads:
   Common (mass-market everyday cars), Uncommon (sporty or upmarket versions),
   Rare (performance and low-volume models), Exotic (supercars, high-end luxury),
@@ -140,7 +147,10 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
             },
             ...photoDataUrls.map((url) => ({
               type: "image_url" as const,
-              image_url: { url },
+              // "high" detail so small modifications (tow hooks, tinted
+              // taillights, swapped badges) get enough resolution to spot,
+              // not just the obvious ones like wheels or a body kit.
+              image_url: { url, detail: "high" as const },
             })),
           ],
         },
