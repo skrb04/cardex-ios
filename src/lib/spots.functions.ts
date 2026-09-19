@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { requireUserId } from "@/lib/authUser";
 import {
   buildCarSpec,
-  colorFamily,
   modTags,
   RARITY_ORDER,
   vehicleSlugFrom,
@@ -194,12 +193,16 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
       .eq("make", car.make)
       .eq("model", car.model);
 
-    const targetColor = colorFamily(car.color);
     const targetTags = modTags(car.mods).join("|");
     const targetYear = Number.parseInt((car.year ?? "").replace(/[^0-9]/g, ""), 10);
 
     const match = (sameModel ?? []).find((row) => {
-      if (colorFamily(row.color) !== targetColor) return false;
+      // Colour is deliberately not part of the match: the scanner's read on
+      // paint colour (lighting, angle, "gray" vs "black") is far less
+      // reliable between two shots of the same physical car than make/model,
+      // so treating a colour mismatch as a different car produced duplicates.
+      // Mods stay a hard requirement — a widebody kit or wrap is a real,
+      // deliberate difference worth its own card.
       if (modTags(row.mods).join("|") !== targetTags) return false;
       const rowYear = Number.parseInt((row.year ?? "").replace(/[^0-9]/g, ""), 10);
       if (!Number.isFinite(rowYear) || !Number.isFinite(targetYear)) return true;
