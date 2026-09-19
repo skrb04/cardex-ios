@@ -7,6 +7,7 @@ import {
   Download,
   Plus,
   RefreshCw,
+  Repeat,
   Search,
   SlidersHorizontal,
   Trash2,
@@ -86,17 +87,30 @@ function ScanPage() {
   } | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerReason, setPickerReason] = useState<string | null>(null);
+  const [showMaxModal, setShowMaxModal] = useState(false);
+  const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
 
   function openCamera() {
+    if (shots.length >= MAX_PHOTOS_PER_SAVE && replaceIndex === null) {
+      setShowMaxModal(true);
+      return;
+    }
     inputRef.current?.click();
   }
 
   async function handleFile(file: File) {
     try {
       const dataUrl = await fileToDataUrl(file);
+      if (replaceIndex !== null) {
+        const index = replaceIndex;
+        setShots((prev) => prev.map((shot, i) => (i === index ? dataUrl : shot)));
+        setActiveIndex(index);
+        setReplaceIndex(null);
+        return;
+      }
       setShots((prev) => {
         if (prev.length >= MAX_PHOTOS_PER_SAVE) {
-          toast.error(`That's the max of ${MAX_PHOTOS_PER_SAVE} photos in one go`);
+          setShowMaxModal(true);
           return prev;
         }
         setActiveIndex(prev.length);
@@ -110,6 +124,7 @@ function ScanPage() {
   function removeShot(index: number) {
     setShots((prev) => prev.filter((_, i) => i !== index));
     setActiveIndex((prev) => (prev > 0 ? prev - 1 : 0));
+    setReplaceIndex(null);
   }
 
   async function saveShotsToPhone(label: string) {
@@ -180,6 +195,8 @@ function ScanPage() {
     setScanReason(null);
     setPickerOpen(false);
     setPickerReason(null);
+    setShowMaxModal(false);
+    setReplaceIndex(null);
   }
 
   async function commit(spec: CarSpec) {
@@ -209,6 +226,8 @@ function ScanPage() {
     setTopConfidence(0);
     setScanReason(null);
     setPickerReason(null);
+    setShowMaxModal(false);
+    setReplaceIndex(null);
   }
 
   const manualPicker = pickerOpen ? (
@@ -221,6 +240,18 @@ function ScanPage() {
         void commit(spec);
       }}
       saving={saving}
+    />
+  ) : null;
+
+  const maxPhotosModal = showMaxModal ? (
+    <MaxPhotosModal
+      shots={shots}
+      onCancel={() => setShowMaxModal(false)}
+      onPickReplace={(index) => {
+        setReplaceIndex(index);
+        setShowMaxModal(false);
+        inputRef.current?.click();
+      }}
     />
   ) : null;
 
@@ -240,6 +271,7 @@ function ScanPage() {
           onSaveShots={() => void saveShotsToPhone("scan")}
         />
         {manualPicker}
+        {maxPhotosModal}
       </>
     );
   }
@@ -633,6 +665,57 @@ function CaptureView({
         )}
       </div>
     </main>
+  );
+}
+
+function MaxPhotosModal({
+  shots,
+  onCancel,
+  onPickReplace,
+}: {
+  shots: string[];
+  onCancel: () => void;
+  onPickReplace: (index: number) => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end bg-background/80 backdrop-blur-sm">
+      <button type="button" className="absolute inset-0" aria-label="Close" onClick={onCancel} />
+      <section className="tech-panel relative mx-auto w-full max-w-lg rounded-b-none p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        <h2 className="font-display text-lg font-bold uppercase">
+          Max photos reached ({MAX_PHOTOS_PER_SAVE})
+        </h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          This card already has {MAX_PHOTOS_PER_SAVE} photos. Pick one to replace, or cancel.
+        </p>
+        <ul className="mt-4 grid grid-cols-3 gap-2">
+          {shots.map((shot, index) => (
+            <li key={index}>
+              <button
+                type="button"
+                onClick={() => onPickReplace(index)}
+                className="group relative block aspect-square w-full overflow-hidden rounded-xl border border-border bg-background"
+              >
+                <img
+                  src={shot}
+                  alt={`Photo ${index + 1}`}
+                  className="size-full object-cover transition-opacity group-hover:opacity-60"
+                />
+                <span className="absolute inset-0 flex items-center justify-center bg-background/0 opacity-0 transition-opacity group-hover:bg-background/40 group-hover:opacity-100">
+                  <Repeat className="size-5 text-foreground" aria-hidden="true" />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="tech-button mt-4 flex w-full items-center justify-center gap-2 border border-border px-3 py-2.5 text-[0.6rem] text-muted-foreground"
+        >
+          Cancel
+        </button>
+      </section>
+    </div>
   );
 }
 type PendingPick = { spec: CarSpec; label: string } | null;

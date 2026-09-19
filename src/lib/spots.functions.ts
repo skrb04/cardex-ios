@@ -4,8 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { requireUserId } from "@/lib/authUser";
 import { buildCarSpec, RARITY_ORDER, vehicleSlugFrom, type CarSpec } from "@/lib/carCatalog";
 
-/** Photos are free-form now: one shot is enough, extras stack on the same card. */
-export const MAX_PHOTOS_PER_SAVE = 8;
+/** A card carries at most this many photos, ever — taking or adding past the
+ * cap means replacing one of the existing photos instead of stacking more. */
+export const MAX_PHOTOS_PER_SAVE = 3;
 
 export interface SpotPhoto {
   id: string;
@@ -239,9 +240,23 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     lastSpottedAt = inserted.last_spotted_at;
   }
 
-  if (uploaded.length > 0) {
+  // A card never carries more than MAX_PHOTOS_PER_SAVE photos — a rescan that
+  // finds a match just tops the card up to the cap rather than stacking on
+  // top of it. Anything beyond that is dropped; nothing already saved is
+  // ever removed here (that only happens through the explicit replace flow).
+  let toInsert = uploaded;
+  if (existing) {
+    const { count: existingCount } = await supabase
+      .from("spot_photos")
+      .select("id", { count: "exact", head: true })
+      .eq("spot_id", spotId);
+    const room = Math.max(0, MAX_PHOTOS_PER_SAVE - (existingCount ?? 0));
+    toInsert = uploaded.slice(0, room);
+  }
+
+  if (toInsert.length > 0) {
     const { error } = await supabase.from("spot_photos").insert(
-      uploaded.map((photo) => ({
+      toInsert.map((photo) => ({
         spot_id: spotId,
         user_id: userId,
         photo_path: photo.path,
@@ -283,6 +298,16 @@ export async function addSpotPhotos(input: z.infer<typeof AddSpotPhotosInput>) {
     .maybeSingle();
   if (!spot) throw new Error("That card is no longer in your garage");
 
+  const { count: existingCount } = await supabase
+    .from("spot_photos")
+    .select("id", { count: "exact", head: true })
+    .eq("spot_id", spot.id);
+  if ((existingCount ?? 0) + data.photos.length > MAX_PHOTOS_PER_SAVE) {
+    throw new Error(
+      `This card already has ${MAX_PHOTOS_PER_SAVE} photos — replace one instead of adding more.`,
+    );
+  }
+
   const uploaded: string[] = [];
   for (const [index, dataUrl] of data.photos.entries()) {
     const { contentType, bytes } = decodeDataUrl(dataUrl);
@@ -311,6 +336,72 @@ export async function addSpotPhotos(input: z.infer<typeof AddSpotPhotosInput>) {
     .eq("spot_id", spot.id);
 
   return { added: uploaded.length, photoCount: count ?? uploaded.length };
+}
+
+const ReplaceSpotPhotoInput = z.object({
+  spotId: z.string().uuid(),
+  /** The spot_photos row to remove — or the spot's own id, for a legacy card
+   * whose only photo still lives on spots.photo_path with no spot_photos row. */
+  oldPhotoId: z.string().uuid(),
+  photo: z.string().startsWith("data:image/"),
+});
+
+/**
+ * Swaps one photo already on a card for a new one — used once a card has hit
+ * MAX_PHOTOS_PER_SAVE and the spotter picks which existing shot to give up.
+ * The old photo is removed from storage for good, not just unlinked.
+ */
+export async function replaceSpotPhoto(input: z.infer<typeof ReplaceSpotPhotoInput>) {
+  const data = ReplaceSpotPhotoInput.parse(input);
+  const userId = await requireUserId();
+
+  const { data: spot } = await supabase
+    .from("spots")
+    .select("id, car_slug, photo_path")
+    .eq("user_id", userId)
+    .eq("id", data.spotId)
+    .maybeSingle();
+  if (!spot) throw new Error("That card is no longer in your garage");
+
+  const { data: oldRow } = await supabase
+    .from("spot_photos")
+    .select("id, photo_path")
+    .eq("id", data.oldPhotoId)
+    .eq("spot_id", spot.id)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  const legacyPath = !oldRow && data.oldPhotoId === spot.id ? spot.photo_path : null;
+  if (!oldRow && !legacyPath) throw new Error("That photo is no longer on this card");
+  const oldPath = oldRow?.photo_path ?? legacyPath!;
+
+  const { contentType, bytes } = decodeDataUrl(data.photo);
+  const ext = contentType.split("/")[1]?.replace("jpeg", "jpg") ?? "jpg";
+  const newPath = `${userId}/${spot.car_slug}-${Date.now()}.${ext}`;
+  const { error: uploadError } = await supabase.storage
+    .from(PHOTO_BUCKET)
+    .upload(newPath, bytes, { contentType, upsert: true });
+  if (uploadError) throw new Error(uploadError.message);
+
+  const { error: insertError } = await supabase
+    .from("spot_photos")
+    .insert({ spot_id: spot.id, user_id: userId, photo_path: newPath });
+  if (insertError) throw new Error(insertError.message);
+
+  // The new photo is safely in place before the old one is torn down, so a
+  // failure here never leaves the card with one fewer photo than it had.
+  // Storage's own delete policy checks that a spot_photos row (or the legacy
+  // spots.photo_path) still names this object, so the storage object has to
+  // go first — deleting the database row first would revoke that proof of
+  // ownership and make the object undeletable.
+  await supabase.storage.from(PHOTO_BUCKET).remove([oldPath]);
+  if (oldRow) await supabase.from("spot_photos").delete().eq("id", oldRow.id);
+
+  if (spot.photo_path === oldPath) {
+    await supabase.from("spots").update({ photo_path: newPath }).eq("id", spot.id);
+  }
+
+  return { ok: true };
 }
 
 const SetForTradeInput = z.object({ spotId: z.string().uuid(), forTrade: z.boolean() });
