@@ -62,16 +62,19 @@ For the most prominent vehicle in the photo report:
 - the paint colour of this exact car, as a short everyday description (e.g. "Blue",
   "Pearl white", "Matte black", "Bright orange wrap")
 - modifications or anything that makes this individual car look different from a
-  factory example. Look closely at every part of the car, not just the obvious ones —
-  wheels/tyres, body (kit, widebody, splitter, canards), wing/spoiler/duckbill, wrap or
-  custom paint/livery, ride height (lowered or lifted), exhaust tips, roof rack, tow
-  hook/strap, window tint (glass or taillights), rain guards/window visors, badges or
-  emblems that have been swapped, removed or blacked out, aftermarket lighting, and any
-  visible damage. List every one you can see as a short comma-separated phrase, e.g.
-  "Aftermarket bronze wheels, lowered, tinted windows, tow hook". Only return an empty
-  string when the car genuinely looks like an unmodified factory example — do not leave
-  it blank just because the changes are small or you are not fully certain what a part is
-  called; describe what you see instead.
+  factory example. Before answering, mentally sweep every region of the car in every
+  photo given, one at a time, and note anything non-stock in each: (1) wheels and tyres,
+  (2) front end — bumper, splitter, canards, tow hook/strap, lighting, (3) sides —
+  body kit or widebody, ride height (lowered or lifted), wrap or custom paint/livery,
+  (4) rear — wing/spoiler/duckbill, diffuser, exhaust tips, roof rack, (5) glass —
+  window tint, taillight tint, (6) trim — rain guards/window visors, badges or emblems
+  swapped, removed or blacked out, (7) any visible damage. Combine everything found
+  across every photo into one short comma-separated phrase, e.g. "Aftermarket bronze
+  wheels, lowered, tinted windows, tow hook" — do not report only the single most
+  obvious change when more than one is visible. Only return an empty string once you
+  have swept all seven regions and none show a non-stock change; do not leave it blank
+  just because a change is small or you are unsure what a part is called — describe
+  what you see instead.
 - a rarity tier for a card game, judged by how often a spotter would see it on public roads:
   Common (mass-market everyday cars), Uncommon (sporty or upmarket versions),
   Rare (performance and low-volume models), Exotic (supercars, high-end luxury),

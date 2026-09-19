@@ -2,13 +2,7 @@ import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import { requireUserId } from "@/lib/authUser";
-import {
-  buildCarSpec,
-  modTags,
-  RARITY_ORDER,
-  vehicleSlugFrom,
-  type CarSpec,
-} from "@/lib/carCatalog";
+import { buildCarSpec, RARITY_ORDER, vehicleSlugFrom, type CarSpec } from "@/lib/carCatalog";
 
 /** Photos are free-form now: one shot is enough, extras stack on the same card. */
 export const MAX_PHOTOS_PER_SAVE = 8;
@@ -176,9 +170,12 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     .eq("car_slug", car.slug)
     .maybeSingle();
 
-  // The scanner can word the same car's colour or model year slightly
-  // differently between scans, so fall back to a tolerant match on the same
-  // model before deciding this is a new car.
+  // The scanner reads a re-photographed car's colour, model year and mods
+  // inconsistently between shots (a WRX's tinted windows were caught on one
+  // scan and missed entirely on the next), so none of those gate the match —
+  // matching on make + model alone is far more reliable than trusting the AI
+  // to describe the same physical car identically twice. The most recently
+  // spotted card wins when more than one exists.
   let existing: {
     id: string;
     times_spotted: number;
@@ -188,28 +185,14 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
   if (!existing) {
     const { data: sameModel } = await supabase
       .from("spots")
-      .select("id, times_spotted, first_spotted_at, last_spotted_at, mods")
+      .select("id, times_spotted, first_spotted_at, last_spotted_at")
       .eq("user_id", userId)
       .eq("make", car.make)
-      .eq("model", car.model);
-
-    const targetTags = modTags(car.mods).join("|");
-
-    // Neither colour nor model year gate the match: the scanner's read on
-    // paint colour (lighting, angle, "gray" vs "black") and on year (a WRX
-    // photographed one day as "2015" and another as "2019") are both far
-    // less reliable between two shots of the same physical car than
-    // make/model, and the year can always be corrected by hand afterward.
-    // Mods stay a hard requirement — a widebody kit or wrap is a real,
-    // deliberate difference worth its own card.
-    const match = (sameModel ?? []).find((row) => modTags(row.mods).join("|") === targetTags);
-    if (match)
-      existing = {
-        id: match.id,
-        times_spotted: match.times_spotted,
-        first_spotted_at: match.first_spotted_at,
-        last_spotted_at: match.last_spotted_at,
-      };
+      .eq("model", car.model)
+      .order("last_spotted_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    existing = sameModel ?? null;
   }
 
   let spotId: string;
