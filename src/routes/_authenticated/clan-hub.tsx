@@ -219,7 +219,6 @@ function ClanHubPage() {
     role: string;
   } | null>(null);
   const [confirmKick, setConfirmKick] = useState(false);
-  const [blockReason, setBlockReason] = useState("");
   const logEnd = useRef<HTMLDivElement | null>(null);
 
   const openPerson = (id: string, name: string) => {
@@ -563,41 +562,6 @@ function ClanHubPage() {
       toast.success("Message removed");
       setConfirmDelete(null);
       void queryClient.invalidateQueries({ queryKey: ["clan-messages"] });
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-
-  const blockMember = useMutation({
-    mutationFn: async (input: { userId: string; reason: string }) => {
-      const reason = input.reason.trim();
-      const { data, error } = await supabase.rpc(
-        "block_clan_member",
-        reason ? { _user_id: input.userId, _reason: reason } : { _user_id: input.userId },
-      );
-      if (error) throw new Error(error.message);
-      if (data === "forbidden") throw new Error("You can't mute that member");
-      if (data === "not_in_clan") throw new Error("That spotter isn't in the clan");
-      if (data === "unauthorized") throw new Error("Sign in again to moderate");
-      return data;
-    },
-    onSuccess: () => {
-      toast.success("Member muted in chat");
-      setBlockReason("");
-      void queryClient.invalidateQueries({ queryKey: ["clan-blocks"] });
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-
-  const unblockMember = useMutation({
-    mutationFn: async (userId: string) => {
-      const { data, error } = await supabase.rpc("unblock_clan_member", { _user_id: userId });
-      if (error) throw new Error(error.message);
-      if (data === "forbidden") throw new Error("You can't change that");
-      return data;
-    },
-    onSuccess: () => {
-      toast.success("Mute lifted");
-      void queryClient.invalidateQueries({ queryKey: ["clan-blocks"] });
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -1041,7 +1005,8 @@ function ClanHubPage() {
                     {formatTime12Hour(item.at)}
                   </p>
                   {canModerate &&
-                  (item.row.user_id === meId || clanRoleRank(myRole) > clanRoleRank(item.row.role)) ? (
+                  (item.row.user_id === meId ||
+                    clanRoleRank(myRole) > clanRoleRank(item.row.role)) ? (
                     <button
                       type="button"
                       onClick={() =>
@@ -1132,7 +1097,6 @@ function ClanHubPage() {
               const muted = blockedIds.has(target.userId);
               const targetIsMod =
                 target.role === "leader" || target.role === "coleader" || target.role === "admin";
-              const canMute = myRole === "leader" || (!targetIsMod && canModerate);
               const canSetRole = myRole === "leader" && target.role !== "leader";
               const canKick =
                 target.role !== "leader" && (myRole === "leader" || (!targetIsMod && canModerate));
@@ -1214,40 +1178,6 @@ function ClanHubPage() {
                           View profile
                         </button>
 
-                        {canMute && !muted ? (
-                          <label className="mt-3 block font-data text-[0.55rem] uppercase text-muted-foreground">
-                            Mute reason (optional — shown to them)
-                            <input
-                              value={blockReason}
-                              onChange={(event) => setBlockReason(event.target.value)}
-                              maxLength={120}
-                              placeholder="Spamming the log"
-                              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2.5 text-sm normal-case outline-none focus:border-primary"
-                            />
-                          </label>
-                        ) : null}
-
-                        {canMute ? (
-                          <button
-                            type="button"
-                            disabled={blockMember.isPending || unblockMember.isPending}
-                            onClick={() =>
-                              muted
-                                ? unblockMember.mutate(target.userId)
-                                : blockMember.mutate({ userId: target.userId, reason: blockReason })
-                            }
-                            className={cn(
-                              "tech-button mt-2 flex w-full items-center justify-center gap-2 border px-3 py-2.5 text-[0.6rem] disabled:opacity-50",
-                              muted
-                                ? "border-accent/50 text-accent"
-                                : "border-primary/60 text-primary",
-                            )}
-                          >
-                            <ShieldOff className="size-4" aria-hidden="true" />
-                            {muted ? "Unmute in chat" : "Mute in chat"}
-                          </button>
-                        ) : null}
-
                         {canSetRole ? (
                           <button
                             type="button"
@@ -1276,7 +1206,7 @@ function ClanHubPage() {
                           </button>
                         ) : null}
 
-                        {!canMute && !canSetRole && !canKick ? (
+                        {!canSetRole && !canKick ? (
                           <p className="mt-3 text-[0.7rem] text-muted-foreground">
                             You don't have permission to moderate this member.
                           </p>
@@ -1680,7 +1610,6 @@ function ClanHubPage() {
                             onClick={() => {
                               if (canModerate) {
                                 setConfirmKick(false);
-                                setBlockReason("");
                                 setMemberAction({
                                   userId: member.userId,
                                   name: member.displayName || "Spotter",
