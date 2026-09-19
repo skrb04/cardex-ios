@@ -74,6 +74,11 @@ export function StatCard({
               dateTime={capturedAt}
               className="font-data text-[0.55rem] font-bold uppercase tracking-wider text-muted-foreground"
             >
+              {new Date(capturedAt).toLocaleDateString(undefined, {
+                month: "short",
+                day: "numeric",
+              })}{" "}
+              ·{" "}
               {new Date(capturedAt).toLocaleTimeString(undefined, {
                 hour: "numeric",
                 minute: "2-digit",
