@@ -176,7 +176,7 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     .eq("car_slug", car.slug)
     .maybeSingle();
 
-  // The scanner can word the same car's colour, mods or model year slightly
+  // The scanner can word the same car's colour or model year slightly
   // differently between scans, so fall back to a tolerant match on the same
   // model before deciding this is a new car.
   let existing: {
@@ -188,26 +188,21 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
   if (!existing) {
     const { data: sameModel } = await supabase
       .from("spots")
-      .select("id, times_spotted, first_spotted_at, last_spotted_at, year, color, mods")
+      .select("id, times_spotted, first_spotted_at, last_spotted_at, mods")
       .eq("user_id", userId)
       .eq("make", car.make)
       .eq("model", car.model);
 
     const targetTags = modTags(car.mods).join("|");
-    const targetYear = Number.parseInt((car.year ?? "").replace(/[^0-9]/g, ""), 10);
 
-    const match = (sameModel ?? []).find((row) => {
-      // Colour is deliberately not part of the match: the scanner's read on
-      // paint colour (lighting, angle, "gray" vs "black") is far less
-      // reliable between two shots of the same physical car than make/model,
-      // so treating a colour mismatch as a different car produced duplicates.
-      // Mods stay a hard requirement — a widebody kit or wrap is a real,
-      // deliberate difference worth its own card.
-      if (modTags(row.mods).join("|") !== targetTags) return false;
-      const rowYear = Number.parseInt((row.year ?? "").replace(/[^0-9]/g, ""), 10);
-      if (!Number.isFinite(rowYear) || !Number.isFinite(targetYear)) return true;
-      return Math.abs(rowYear - targetYear) <= 2;
-    });
+    // Neither colour nor model year gate the match: the scanner's read on
+    // paint colour (lighting, angle, "gray" vs "black") and on year (a WRX
+    // photographed one day as "2015" and another as "2019") are both far
+    // less reliable between two shots of the same physical car than
+    // make/model, and the year can always be corrected by hand afterward.
+    // Mods stay a hard requirement — a widebody kit or wrap is a real,
+    // deliberate difference worth its own card.
+    const match = (sameModel ?? []).find((row) => modTags(row.mods).join("|") === targetTags);
     if (match)
       existing = {
         id: match.id,
