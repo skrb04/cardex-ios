@@ -1,6 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bell, BellRing, Check, Handshake, Trophy, UserPlus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Bell,
+  BellRing,
+  Camera,
+  Check,
+  Crown,
+  Handshake,
+  Trophy,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -41,6 +52,8 @@ const icons: Record<string, typeof Bell> = {
   trade_accepted: Handshake,
   trade_declined: Handshake,
   car_of_the_day: Trophy,
+  friend_catch: Camera,
+  crown_taken: Crown,
 };
 
 function timeAgo(iso: string): string {
