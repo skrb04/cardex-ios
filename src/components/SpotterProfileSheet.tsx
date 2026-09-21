@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 import { ClanCrest } from "@/components/ClanCrest";
 import { Button } from "@/components/ui/button";
+import { CLANS_ENABLED } from "@/lib/featureFlags";
 import { getSpotterProfile } from "@/lib/profile.functions";
 
 /**
@@ -175,25 +176,27 @@ export function SpotterProfileSheet({
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between gap-3 border-b border-border bg-surface/60 px-3 py-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-11 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 shadow-[0_0_18px_-8px_var(--accent)]">
-                    <Shield className="size-6 text-accent" aria-hidden="true" />
+              {CLANS_ENABLED ? (
+                <div className="mt-3 flex items-center justify-between gap-3 border-b border-border bg-surface/60 px-3 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-11 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 shadow-[0_0_18px_-8px_var(--accent)]">
+                      <Shield className="size-6 text-accent" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-data text-[0.55rem] font-bold uppercase text-muted-foreground">
+                        Clan
+                      </p>
+                      <p className="truncate font-display text-lg font-bold uppercase leading-tight text-foreground">
+                        {profile.clanName ?? "No clan yet"}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-data text-[0.55rem] font-bold uppercase text-muted-foreground">
-                      Clan
-                    </p>
-                    <p className="truncate font-display text-lg font-bold uppercase leading-tight text-foreground">
-                      {profile.clanName ?? "No clan yet"}
-                    </p>
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <Users className="size-4" aria-hidden="true" />
+                    <span className="font-data text-[0.55rem] uppercase">Crew</span>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <Users className="size-4" aria-hidden="true" />
-                  <span className="font-data text-[0.55rem] uppercase">Crew</span>
-                </div>
-              </div>
+              ) : null}
 
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between">

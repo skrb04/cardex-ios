@@ -5,6 +5,7 @@ import { requireUserId } from "@/lib/authUser";
 import { buildCarSpec, rarityPoints, type CarSpec } from "@/lib/carCatalog";
 import { rarityRank } from "@/lib/carValue";
 import { isClanCrestKey, type ClanCrestKey } from "@/lib/clanCrests";
+import { CLANS_ENABLED } from "@/lib/featureFlags";
 
 const PHOTO_BUCKET = "spot-photos";
 
@@ -348,8 +349,9 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
   }
 
   // Clan car of the day: ranked only across the caller's clan roster,
-  // completely separate from the friend circle above.
-  const { data: clanRows } = await supabase.rpc("clan_cars");
+  // completely separate from the friend circle above. Skipped entirely
+  // while clans are disabled — see featureFlags.ts.
+  const clanRows = CLANS_ENABLED ? (await supabase.rpc("clan_cars")).data : null;
   const clanList = clanRows ?? [];
   let clanName: string | null = null;
   let clanCarOfTheDay: FeaturedCar | null = null;
@@ -489,6 +491,8 @@ export interface ClanDailyResult {
  * leaderboard, ranked by rarity points across every clan member's cars.
  */
 export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
+  if (!CLANS_ENABLED) return { clanName: null, carOfTheDay: null, catchers: [] };
+
   const data = dayInput.parse(input);
   const userId = await requireUserId();
   const { day, timeZone } = resolveDay(data);

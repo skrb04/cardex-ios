@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ClanThemeProvider } from "@/lib/clanTheme";
+import { CLANS_ENABLED } from "@/lib/featureFlags";
 
 function NotFoundComponent() {
   return (
@@ -104,7 +105,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ClanThemeProvider />
+      {CLANS_ENABLED ? <ClanThemeProvider /> : null}
       <Outlet />
       {booting ? <AppSplash /> : null}
       <Toaster />

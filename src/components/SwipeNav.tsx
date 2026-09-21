@@ -1,8 +1,16 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { CLANS_ENABLED } from "@/lib/featureFlags";
+
 /** Same order as the bottom nav — swiping moves one step along this list. */
-const ORDER = ["/feed", "/scan", "/garage", "/clan-hub", "/profile"] as const;
+const ORDER = [
+  "/feed",
+  "/scan",
+  "/garage",
+  ...(CLANS_ENABLED ? (["/clan-hub"] as const) : []),
+  "/profile",
+] as const;
 
 const START_SLOP = 8; // px before we decide the gesture's direction
 const COMMIT_DISTANCE = 70; // px of travel that commits the change

@@ -26,11 +26,12 @@ import { useReactions } from "@/lib/reactions";
 import { carLabel } from "@/lib/carCatalog";
 import { announceCarOfTheDay } from "@/lib/notifications";
 import { getClanDaily, getFeed, setCarComment, type FeaturedCar } from "@/lib/feed.functions";
+import { CLANS_ENABLED } from "@/lib/featureFlags";
 import { useLocalDay } from "@/lib/useLocalDay";
 
 export const Route = createFileRoute("/_authenticated/feed")({
   validateSearch: (search): { tab?: "friends" | "clan" } =>
-    search["tab"] === "clan" ? { tab: "clan" } : {},
+    CLANS_ENABLED && search["tab"] === "clan" ? { tab: "clan" } : {},
   head: () => ({
     meta: [
       { title: "Friends Feed — Cardex" },
@@ -63,6 +64,7 @@ function FeedPage() {
   const clanQuery = useQuery({
     queryKey: ["clan-daily", day, timeZone],
     queryFn: () => getClanDaily({ day, timeZone }),
+    enabled: CLANS_ENABLED,
   });
   const [showAllCatchers, setShowAllCatchers] = useState(false);
   const [showAllCars, setShowAllCars] = useState(false);
@@ -158,36 +160,38 @@ function FeedPage() {
           </h2>
         </div>
 
-        <div className="mt-3 flex gap-2" role="tablist" aria-label="Home feed">
-          <Link
-            to="/feed"
-            search={{ tab: "friends" }}
-            resetScroll={false}
-            role="tab"
-            aria-selected={tab === "friends"}
-            className={`tech-button flex flex-1 items-center justify-center gap-1.5 border px-4 py-2.5 font-data text-[0.65rem] font-bold uppercase tracking-widest transition-colors ${
-              tab === "friends"
-                ? "border-primary bg-primary/15 text-primary"
-                : "border-border text-muted-foreground hover:border-accent/60 hover:bg-secondary"
-            }`}
-          >
-            <Users className="size-3.5" aria-hidden="true" /> Friends
-          </Link>
-          <Link
-            to="/feed"
-            search={{ tab: "clan" }}
-            resetScroll={false}
-            role="tab"
-            aria-selected={tab === "clan"}
-            className={`tech-button flex flex-1 items-center justify-center gap-1.5 border px-4 py-2.5 font-data text-[0.65rem] font-bold uppercase tracking-widest transition-colors ${
-              tab === "clan"
-                ? "border-primary bg-primary/15 text-primary"
-                : "border-border text-muted-foreground hover:border-accent/60 hover:bg-secondary"
-            }`}
-          >
-            <Shield className="size-3.5" aria-hidden="true" /> {clanName ?? "Clan"}
-          </Link>
-        </div>
+        {CLANS_ENABLED ? (
+          <div className="mt-3 flex gap-2" role="tablist" aria-label="Home feed">
+            <Link
+              to="/feed"
+              search={{ tab: "friends" }}
+              resetScroll={false}
+              role="tab"
+              aria-selected={tab === "friends"}
+              className={`tech-button flex flex-1 items-center justify-center gap-1.5 border px-4 py-2.5 font-data text-[0.65rem] font-bold uppercase tracking-widest transition-colors ${
+                tab === "friends"
+                  ? "border-primary bg-primary/15 text-primary"
+                  : "border-border text-muted-foreground hover:border-accent/60 hover:bg-secondary"
+              }`}
+            >
+              <Users className="size-3.5" aria-hidden="true" /> Friends
+            </Link>
+            <Link
+              to="/feed"
+              search={{ tab: "clan" }}
+              resetScroll={false}
+              role="tab"
+              aria-selected={tab === "clan"}
+              className={`tech-button flex flex-1 items-center justify-center gap-1.5 border px-4 py-2.5 font-data text-[0.65rem] font-bold uppercase tracking-widest transition-colors ${
+                tab === "clan"
+                  ? "border-primary bg-primary/15 text-primary"
+                  : "border-border text-muted-foreground hover:border-accent/60 hover:bg-secondary"
+              }`}
+            >
+              <Shield className="size-3.5" aria-hidden="true" /> {clanName ?? "Clan"}
+            </Link>
+          </div>
+        ) : null}
 
         {loadingFeatured ? (
           <div className="tech-panel mt-4 h-60 animate-pulse rounded-[2rem]" />

@@ -2,12 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { Camera, Grid3x3, House, User } from "lucide-react";
 
 import { ClanCrest } from "@/components/ClanCrest";
+import { CLANS_ENABLED } from "@/lib/featureFlags";
 
 const items = [
   { to: "/feed", label: "Home", icon: House },
   { to: "/scan", label: "Scan", icon: Camera },
   { to: "/garage", label: "Garage", icon: Grid3x3 },
-  { to: "/clan-hub", label: "Clan", icon: null },
+  ...(CLANS_ENABLED ? ([{ to: "/clan-hub", label: "Clan", icon: null }] as const) : []),
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
 

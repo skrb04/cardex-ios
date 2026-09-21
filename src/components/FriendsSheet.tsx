@@ -9,6 +9,7 @@ import { SpotterProfileSheet } from "@/components/SpotterProfileSheet";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import type { FeedSpotterSummary } from "@/lib/feed.functions";
+import { CLANS_ENABLED } from "@/lib/featureFlags";
 
 export function FriendsSheet({
   friendCode,
@@ -183,17 +184,21 @@ export function FriendsSheet({
                           <p className="truncate font-display text-sm font-bold text-foreground">
                             {friend.name}
                           </p>
-                          <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
-                            {friend.clanName ? (
-                              <ClanCrest
-                                {...(friend.clanCrestKey ? { crestKey: friend.clanCrestKey } : {})}
-                                className="size-4 shrink-0 object-contain"
-                              />
-                            ) : null}
-                            <span className="truncate font-data text-[0.52rem] font-bold uppercase text-muted-foreground">
-                              {friend.clanName ?? "No clan"}
-                            </span>
-                          </div>
+                          {CLANS_ENABLED ? (
+                            <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
+                              {friend.clanName ? (
+                                <ClanCrest
+                                  {...(friend.clanCrestKey
+                                    ? { crestKey: friend.clanCrestKey }
+                                    : {})}
+                                  className="size-4 shrink-0 object-contain"
+                                />
+                              ) : null}
+                              <span className="truncate font-data text-[0.52rem] font-bold uppercase text-muted-foreground">
+                                {friend.clanName ?? "No clan"}
+                              </span>
+                            </div>
+                          ) : null}
                         </div>
                         <span className="flex shrink-0 items-center gap-1 font-data text-base font-bold text-primary">
                           <Trophy className="size-3.5 text-primary" aria-hidden="true" />{" "}
