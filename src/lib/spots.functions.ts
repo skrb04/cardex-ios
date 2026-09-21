@@ -71,7 +71,11 @@ export async function listSpots(): Promise<SpotRecord[]> {
   }
 
   return rows.map((row) => {
-    const mine = (photoRows ?? []).filter((p) => p.spot_id === row.id);
+    // Newest photo first: mine is fetched oldest-first, and a replace gives
+    // its new photo a fresh created_at rather than reusing the old slot, so
+    // the most recently taken or replaced photo is always the one that just
+    // sorted to the end — not necessarily the first one ever uploaded.
+    const mine = (photoRows ?? []).filter((p) => p.spot_id === row.id).reverse();
     let photos: SpotPhoto[] = mine.map((p) => ({
       id: p.id,
       url: signed.get(p.photo_path) ?? null,
@@ -614,7 +618,9 @@ export async function getSharedSpot(
     }
   }
 
-  let photos: SpotPhoto[] = (photoRows ?? []).map((p) => ({
+  // Newest first — see listSpots() for why the oldest photo isn't a safe
+  // stand-in for "current".
+  let photos: SpotPhoto[] = [...(photoRows ?? [])].reverse().map((p) => ({
     id: p.id,
     url: signed.get(p.photo_path) ?? null,
   }));

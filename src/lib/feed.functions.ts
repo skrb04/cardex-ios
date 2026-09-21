@@ -264,16 +264,21 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
   }
 
   const cards: FeedCar[] = spots.map((row) => {
-    const mine = (photoRows ?? []).filter((p) => p.spot_id === row.id);
-    // row.photo_path is the card's current cover — kept up to date by every
-    // save, add-photos or replace — so it wins first. Falling back to the
-    // oldest spot_photos row (the previous behaviour) meant a card's
-    // thumbnail could stay pinned to its very first photo forever, even
-    // after later catches or a replace updated the cover.
-    const cover =
-      (row.photo_path ? signed.get(row.photo_path) : undefined) ??
-      mine.map((p) => signed.get(p.photo_path)).find(Boolean) ??
-      null;
+    // Newest photo first: photoRows is fetched oldest-first, and a replace
+    // gives its new photo a fresh created_at rather than reusing the old
+    // slot, so the most recently taken or replaced photo always sorts to
+    // the end — not necessarily the first one ever uploaded. row.photo_path
+    // only fills in for a legacy card with no spot_photos rows at all.
+    const mine = (photoRows ?? []).filter((p) => p.spot_id === row.id).reverse();
+    const orderedPaths = mine.map((p) => p.photo_path);
+    if (row.photo_path && !orderedPaths.includes(row.photo_path)) {
+      orderedPaths.push(row.photo_path);
+    }
+    const photoUrls = [
+      ...new Set(
+        orderedPaths.map((p) => signed.get(p)).filter((url): url is string => Boolean(url)),
+      ),
+    ];
     const car = buildCarSpec({
       slug: row.car_slug,
       make: row.make,
@@ -298,15 +303,8 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
       ownerName: nameById.get(row.user_id) ?? "Spotter",
       isMine: row.user_id === userId,
       car,
-      photoUrl: cover,
-      photoUrls: [
-        ...new Set(
-          [row.photo_path, ...mine.map((p) => p.photo_path)]
-            .filter((p): p is string => Boolean(p))
-            .map((p) => signed.get(p))
-            .filter((url): url is string => Boolean(url)),
-        ),
-      ],
+      photoUrl: photoUrls[0] ?? null,
+      photoUrls,
       photoCount: mine.length || (row.photo_path ? 1 : 0),
       spottedAt: row.last_spotted_at,
       ownerComment: priced.cotd_comment ?? null,
@@ -427,24 +425,24 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
         drivetrain: row.drivetrain,
         keepNames: true,
       });
+      // Newest photo first — see the friends-side cards above for why
+      // row.photo_path alone (the previous approach here) can go stale.
+      const mine = (clanPhotoRows ?? [])
+        .filter((p) => p.spot_id === row.id)
+        .reverse()
+        .map((p) => p.photo_path);
+      if (row.photo_path && !mine.includes(row.photo_path)) mine.push(row.photo_path);
+      const photoUrls = [
+        ...new Set(mine.map((p) => signed.get(p)).filter((url): url is string => Boolean(url))),
+      ];
       return {
         id: row.id,
         ownerId: row.user_id,
         ownerName: row.user_id === userId ? (nameById.get(userId) ?? "You") : row.owner_name,
         isMine: row.user_id === userId,
         car,
-        photoUrl: row.photo_path ? (signed.get(row.photo_path) ?? null) : null,
-        photoUrls: [
-          ...new Set(
-            [
-              row.photo_path,
-              ...(clanPhotoRows ?? []).filter((p) => p.spot_id === row.id).map((p) => p.photo_path),
-            ]
-              .filter((p): p is string => Boolean(p))
-              .map((p) => signed.get(p))
-              .filter((url): url is string => Boolean(url)),
-          ),
-        ],
+        photoUrl: photoUrls[0] ?? null,
+        photoUrls,
         photoCount: Number(row.photo_count ?? 0),
         spottedAt: row.last_spotted_at,
         ownerComment: (row as { cotd_comment?: string | null }).cotd_comment ?? null,
@@ -556,42 +554,44 @@ export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
     }
   }
 
-  const cards: FeedCar[] = clanList.map((row) => ({
-    id: row.id,
-    ownerId: row.user_id,
-    ownerName: row.user_id === userId ? "You" : row.owner_name?.trim() || "Spotter",
-    isMine: row.user_id === userId,
-    car: buildCarSpec({
-      slug: row.car_slug,
-      make: row.make,
-      model: row.model,
-      year: row.year,
-      color: row.color,
-      mods: row.mods,
-      rarity: row.rarity,
-      hp: row.hp,
-      zeroToSixty: row.zero_to_sixty,
-      topSpeed: row.top_speed,
-      engine: row.engine,
-      drivetrain: row.drivetrain,
-      keepNames: true,
-    }),
-    photoUrl: row.photo_path ? (signed.get(row.photo_path) ?? null) : null,
-    photoUrls: [
-      ...new Set(
-        [
-          row.photo_path,
-          ...(clanPhotoRows ?? []).filter((p) => p.spot_id === row.id).map((p) => p.photo_path),
-        ]
-          .filter((p): p is string => Boolean(p))
-          .map((p) => signed.get(p))
-          .filter((url): url is string => Boolean(url)),
-      ),
-    ],
-    photoCount: Number(row.photo_count ?? 0),
-    spottedAt: row.last_spotted_at,
-    ownerComment: (row as { cotd_comment?: string | null }).cotd_comment ?? null,
-  }));
+  const cards: FeedCar[] = clanList.map((row) => {
+    // Newest photo first — see getFeed()'s cards for why row.photo_path
+    // alone can go stale.
+    const mine = (clanPhotoRows ?? [])
+      .filter((p) => p.spot_id === row.id)
+      .reverse()
+      .map((p) => p.photo_path);
+    if (row.photo_path && !mine.includes(row.photo_path)) mine.push(row.photo_path);
+    const photoUrls = [
+      ...new Set(mine.map((p) => signed.get(p)).filter((url): url is string => Boolean(url))),
+    ];
+    return {
+      id: row.id,
+      ownerId: row.user_id,
+      ownerName: row.user_id === userId ? "You" : row.owner_name?.trim() || "Spotter",
+      isMine: row.user_id === userId,
+      car: buildCarSpec({
+        slug: row.car_slug,
+        make: row.make,
+        model: row.model,
+        year: row.year,
+        color: row.color,
+        mods: row.mods,
+        rarity: row.rarity,
+        hp: row.hp,
+        zeroToSixty: row.zero_to_sixty,
+        topSpeed: row.top_speed,
+        engine: row.engine,
+        drivetrain: row.drivetrain,
+        keepNames: true,
+      }),
+      photoUrl: photoUrls[0] ?? null,
+      photoUrls,
+      photoCount: Number(row.photo_count ?? 0),
+      spottedAt: row.last_spotted_at,
+      ownerComment: (row as { cotd_comment?: string | null }).cotd_comment ?? null,
+    };
+  });
 
   // Same rules as the friends pick: today's catches only, and no repeat of a
   // car record that already won on an earlier day.
