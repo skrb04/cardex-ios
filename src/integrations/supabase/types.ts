@@ -984,6 +984,10 @@ export type Database = {
             };
             Returns: string;
           };
+      register_push_token: {
+        Args: { _platform?: string; _token: string };
+        Returns: undefined;
+      };
       respond_to_clan_request: {
         Args: { _accept: boolean; _request_id: string };
         Returns: string;
@@ -1019,6 +1023,7 @@ export type Database = {
       shared_spot: { Args: { _spot_id: string }; Returns: Json };
       spotter_profile: { Args: { _user_id: string }; Returns: Json };
       unblock_clan_member: { Args: { _user_id: string }; Returns: string };
+      unregister_all_push_tokens: { Args: never; Returns: undefined };
       update_clan:
         | {
             Args: {

@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { ClanThemeProvider } from "@/lib/clanTheme";
 import { CLANS_ENABLED } from "@/lib/featureFlags";
+import { attachPushListeners, ensurePushRegistered, unregisterPush } from "@/lib/pushNotifications";
 
 function NotFoundComponent() {
   return (
@@ -97,10 +98,19 @@ function RootComponent() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
+      if (event === "SIGNED_IN") void ensurePushRegistered();
+      if (event === "SIGNED_OUT") void unregisterPush();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  // Native push: register this device on launch if already signed in, and
+  // open whatever the notification links to when a spotter taps one.
+  useEffect(() => {
+    void ensurePushRegistered();
+    return attachPushListeners((link) => window.location.assign(link));
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

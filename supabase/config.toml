@@ -1,1 +1,6 @@
 project_id = "gfjvesnfgjgioimlqqxt"
+
+[functions.send-push]
+# Called by a Postgres trigger, not a signed-in client — it authenticates
+# via the x-push-secret header instead (see supabase/functions/send-push).
+verify_jwt = false
