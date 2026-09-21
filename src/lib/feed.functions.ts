@@ -265,9 +265,14 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
 
   const cards: FeedCar[] = spots.map((row) => {
     const mine = (photoRows ?? []).filter((p) => p.spot_id === row.id);
+    // row.photo_path is the card's current cover — kept up to date by every
+    // save, add-photos or replace — so it wins first. Falling back to the
+    // oldest spot_photos row (the previous behaviour) meant a card's
+    // thumbnail could stay pinned to its very first photo forever, even
+    // after later catches or a replace updated the cover.
     const cover =
-      mine.map((p) => signed.get(p.photo_path)).find(Boolean) ??
       (row.photo_path ? signed.get(row.photo_path) : undefined) ??
+      mine.map((p) => signed.get(p.photo_path)).find(Boolean) ??
       null;
     const car = buildCarSpec({
       slug: row.car_slug,

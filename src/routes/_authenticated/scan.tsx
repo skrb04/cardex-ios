@@ -207,7 +207,11 @@ function ScanPage() {
       setSaved(outcome);
       setPhase("result");
       setPickerOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ["spots"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["spots"] }),
+        queryClient.invalidateQueries({ queryKey: ["feed"] }),
+        queryClient.invalidateQueries({ queryKey: ["clan-daily"] }),
+      ]);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save that");
     } finally {

@@ -94,7 +94,11 @@ function AddPhotosPage() {
   const upload = useMutation({
     mutationFn: () => addSpotPhotos({ spotId: spot!.id, photos: shots }),
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: ["spots"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["spots"] }),
+        queryClient.invalidateQueries({ queryKey: ["feed"] }),
+        queryClient.invalidateQueries({ queryKey: ["clan-daily"] }),
+      ]);
       toast.success(
         result.added === 1
           ? "Photo added to this card"
@@ -110,7 +114,11 @@ function AddPhotosPage() {
     mutationFn: (input: { oldPhotoId: string; photo: string }) =>
       replaceSpotPhoto({ spotId: spot!.id, oldPhotoId: input.oldPhotoId, photo: input.photo }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["spots"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["spots"] }),
+        queryClient.invalidateQueries({ queryKey: ["feed"] }),
+        queryClient.invalidateQueries({ queryKey: ["clan-daily"] }),
+      ]);
       toast.success("Photo replaced", { duration: 2000 });
       setReplaceTarget(null);
       navigate({ to: "/car/$slug", params: { slug } });
