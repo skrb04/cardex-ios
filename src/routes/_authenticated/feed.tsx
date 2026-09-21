@@ -192,17 +192,17 @@ function FeedPage() {
         {loadingFeatured ? (
           <div className="tech-panel mt-4 h-60 animate-pulse rounded-[2rem]" />
         ) : featured ? (
-          tab === "friends" ? (
-            <FeaturedPanel featured={featured} badge="Today's pick" ownerCommentEditor />
-          ) : (
-            <Link
-              to="/spot/$spotId"
-              params={{ spotId: featured.id }}
-              className="block transition-transform duration-200 active:scale-[0.99]"
-            >
-              <FeaturedPanel featured={featured} badge="Clan pick" />
-            </Link>
-          )
+          <Link
+            to="/spot/$spotId"
+            params={{ spotId: featured.id }}
+            className="block transition-transform duration-200 active:scale-[0.99]"
+          >
+            <FeaturedPanel
+              featured={featured}
+              badge={tab === "friends" ? "Today's pick" : "Clan pick"}
+              ownerCommentEditor={tab === "friends"}
+            />
+          </Link>
         ) : tab === "friends" ? (
           <div className="tech-panel mt-4 flex min-h-40 flex-col items-center justify-center gap-2 rounded-[2rem] border border-dashed border-border/70 p-6 text-center">
             <p className="font-display text-2xl tracking-wide text-foreground">
