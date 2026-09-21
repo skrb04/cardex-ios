@@ -107,22 +107,6 @@ const zeroToSixtyOf = (car: FeedCar["car"]) => {
   return typeof z === "number" && z > 0 ? z : Number.POSITIVE_INFINITY;
 };
 
-const norm = (value: unknown) =>
-  String(value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-
-/** Exact identity of one car record: make, model, year, colour and mods. */
-const identityKey = (card: FeedCar) =>
-  [
-    norm(card.car.make),
-    norm(card.car.model),
-    norm(card.car.year),
-    norm(card.car.color),
-    norm(card.car.mods),
-  ].join("|");
-
 /**
  * Highest rarity wins. When several cars share the top rarity, the quickest
  * 0-60 time wins; then hp, then id for a deterministic result.
@@ -143,10 +127,14 @@ function rankCards(cards: FeedCar[]): FeedCar[] {
  * Picks today's winner: only cars caught today (in the caller's time zone) are
  * in the running, and the best card in the running always wins — so catching a
  * better car later in the day takes the title over. The day is one cycle that
- * resets at the caller's local midnight. A car record that won on an earlier
- * day is blocked for good — matched on its record id, its card slug and its
- * exact make/model/year/colour/mods identity, so a re-created or re-scanned
- * copy of the same car can't win twice.
+ * resets at the caller's local midnight. A specific spot record that already
+ * won on an earlier day is blocked for good, by its immutable id — not by its
+ * make/model/year slug or any other editable field. A slug or identity match
+ * isn't safe to block on: it's just a snapshot of mutable, user-correctable
+ * data, and two viewers of the same shared circle can end up with different
+ * snapshots of the very same past winner (one from before a correction, one
+ * from after), which made them permanently disagree on today's pick for a
+ * car neither of them actually re-caught.
  */
 function chooseDailyWinner(
   cards: FeedCar[],
@@ -159,32 +147,14 @@ function chooseDailyWinner(
   // Only winners from strictly earlier days block repeats — today's own row is
   // just a record of the current leader and can be replaced by a better car.
   const past = winners.filter((w) => String(w.day).slice(0, 10) < day);
-  const used = new Set<string>();
-  for (const w of past) {
-    used.add(`slug:${norm(w.car_key)}`);
-    if (w.spot_id) used.add(`spot:${w.spot_id}`);
-  }
-  // Any card that matches a past winner by id or slug also blocks every other
-  // record sharing its exact identity.
-  for (const card of cards) {
-    if (used.has(`spot:${card.id}`) || used.has(`slug:${norm(card.car.slug)}`)) {
-      used.add(`identity:${identityKey(card)}`);
-    }
-  }
-  const blocked = (card: FeedCar) =>
-    used.has(`spot:${card.id}`) ||
-    used.has(`slug:${norm(card.car.slug)}`) ||
-    used.has(`identity:${identityKey(card)}`);
+  const usedSpotIds = new Set(past.map((w) => w.spot_id).filter((id): id is string => Boolean(id)));
+  const blocked = (card: FeedCar) => usedSpotIds.has(card.id);
 
   const ranked = rankCards(eligible.filter((card) => !blocked(card)));
   const pick = ranked[0] ?? null;
   const today = winners.find((w) => String(w.day).slice(0, 10) === day) ?? null;
   // Re-record only when the leader actually changed.
-  const alreadyRecorded = Boolean(
-    pick &&
-    today &&
-    (today.spot_id ? today.spot_id === pick.id : norm(today.car_key) === norm(pick.car.slug)),
-  );
+  const alreadyRecorded = Boolean(pick && today && today.spot_id === pick.id);
   return {
     pick,
     others: Math.max(ranked.length - 1, 0),
