@@ -8,7 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { PageTransition } from "@/components/PageTransition";
 import { PullToRefresh } from "@/components/PullToRefresh";
-import { SwipeNav } from "@/components/SwipeNav";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -60,16 +59,12 @@ function AuthenticatedLayout() {
       )}
     >
       {fullScreen ? (
-        <SwipeNav animate={false}>
-          <Outlet />
-        </SwipeNav>
+        <Outlet />
       ) : (
         <PullToRefresh onRefresh={refresh}>
-          <SwipeNav>
-            <PageTransition>
-              <Outlet />
-            </PageTransition>
-          </SwipeNav>
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </PullToRefresh>
       )}
       <BottomNav />
