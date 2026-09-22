@@ -63,8 +63,8 @@ function GaragePage() {
       <div className="h-[0.8rem]" aria-hidden="true" />
       <h1 className="font-bebas text-4xl uppercase leading-none">Garage</h1>
       <p className="mt-2 font-data text-[0.7rem] text-muted-foreground">
-        {spots.length} individual {spots.length === 1 ? "car" : "cars"} discovered ·{" "}
-        {totals.catches} total {totals.catches === 1 ? "catch" : "catches"} · {totals.points} pts
+        {spots.length} {spots.length === 1 ? "car" : "cars"} discovered · {totals.catches} total{" "}
+        {totals.catches === 1 ? "catch" : "catches"} · {totals.points} pts
       </p>
 
       {/* The rarity counts double as the sort controls — tap one to filter,
