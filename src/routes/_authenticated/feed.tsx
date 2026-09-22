@@ -16,12 +16,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { PhotoCarousel } from "@/components/PhotoCarousel";
-import { FriendsSheet } from "@/components/FriendsSheet";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ReactionBar } from "@/components/ReactionBar";
 import { SpotterProfileSheet } from "@/components/SpotterProfileSheet";
 import { RarityBadge } from "@/components/StatCard";
-import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useReactions } from "@/lib/reactions";
 import { carLabel } from "@/lib/carCatalog";
@@ -70,7 +68,6 @@ function FeedPage() {
   const [showAllCatchers, setShowAllCatchers] = useState(false);
   const [showAllCars, setShowAllCars] = useState(false);
   const [showAllSpotters, setShowAllSpotters] = useState(false);
-  const [showFriends, setShowFriends] = useState(false);
   const [profileTarget, setProfileTarget] = useState<{ id: string; name: string } | null>(null);
 
   const data = feedQuery.data;
@@ -113,16 +110,6 @@ function FeedPage() {
           <h1 className="mt-1 font-display text-3xl font-bold uppercase">Dashboard</h1>
         </div>
         <div className="mt-1 flex shrink-0 gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => setShowFriends(true)}
-            aria-label="Open friends"
-            className="size-11 rounded-full bg-surface/80 text-foreground active:scale-[0.97]"
-          >
-            <Users className="size-5" aria-hidden="true" />
-          </Button>
           <NotificationBell />
           <Link
             to="/settings"
@@ -312,7 +299,7 @@ function FeedPage() {
             ) : null}
             {data && data.friendCount === 0 ? (
               <Link
-                to="/profile"
+                to="/settings"
                 className="tech-button mt-3 inline-flex w-full items-center justify-center gap-2 border border-border px-4 py-3 text-sm transition-colors hover:border-accent/60 hover:bg-secondary"
               >
                 <UserPlus className="size-4" aria-hidden="true" /> Add a friend
@@ -467,13 +454,6 @@ function FeedPage() {
           userId={profileTarget.id}
           fallbackName={profileTarget.name}
           onClose={() => setProfileTarget(null)}
-        />
-      ) : null}
-      {showFriends ? (
-        <FriendsSheet
-          friendCode={data?.spotters.find((spotter) => spotter.isMe)?.friendCode ?? ""}
-          friends={(data?.spotters ?? []).filter((spotter) => !spotter.isMe)}
-          onClose={() => setShowFriends(false)}
         />
       ) : null}
     </main>
