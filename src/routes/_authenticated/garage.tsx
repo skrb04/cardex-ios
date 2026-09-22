@@ -48,21 +48,49 @@ function GaragePage() {
   });
   const [filter, setFilter] = useState<Rarity | "All">("All");
 
+  // Catching the same make + model again is already merged server-side into
+  // one row, but older cards saved before that rule existed (or any other
+  // stray duplicate) can still leave more than one spots row for the same
+  // car. Group by make + model here too so those never show as separate
+  // tiles, and roll their catch counts into one combined "x_" badge.
+  const groupedSpots = useMemo(() => {
+    const groups = new Map<
+      string,
+      { representative: (typeof spots)[number]; totalTimesSpotted: number }
+    >();
+    for (const spot of spots) {
+      const key = `${spot.car.make.trim().toLowerCase()}|${spot.car.model.trim().toLowerCase()}`;
+      const existing = groups.get(key);
+      if (!existing) {
+        groups.set(key, { representative: spot, totalTimesSpotted: spot.timesSpotted });
+        continue;
+      }
+      existing.totalTimesSpotted += spot.timesSpotted;
+      if (new Date(spot.lastSpottedAt) > new Date(existing.representative.lastSpottedAt)) {
+        existing.representative = spot;
+      }
+    }
+    return Array.from(groups.values());
+  }, [spots]);
+
   const totals = useMemo(() => {
     const byRarity = Object.fromEntries(RARITY_ORDER.map((r) => [r, 0])) as Record<Rarity, number>;
     let catches = 0;
     let points = 0;
-    for (const spot of spots) {
-      byRarity[spot.car.rarity] += 1;
-      catches += spot.timesSpotted;
-      points += rarityPoints(spot.car.rarity);
+    for (const group of groupedSpots) {
+      byRarity[group.representative.car.rarity] += 1;
+      catches += group.totalTimesSpotted;
+      points += rarityPoints(group.representative.car.rarity);
     }
     return { byRarity, catches, points };
-  }, [spots]);
+  }, [groupedSpots]);
 
   const visible = useMemo(
-    () => (filter === "All" ? spots : spots.filter((s) => s.car.rarity === filter)),
-    [filter, spots],
+    () =>
+      filter === "All"
+        ? groupedSpots
+        : groupedSpots.filter((g) => g.representative.car.rarity === filter),
+    [filter, groupedSpots],
   );
 
   return (
@@ -70,8 +98,8 @@ function GaragePage() {
       <div className="h-[0.8rem]" aria-hidden="true" />
       <h1 className="font-bebas text-4xl uppercase leading-none">Garage</h1>
       <p className="mt-2 font-data text-[0.7rem] text-muted-foreground">
-        {spots.length} {spots.length === 1 ? "car" : "cars"} discovered · {totals.catches} total{" "}
-        {totals.catches === 1 ? "catch" : "catches"} · {totals.points} pts
+        {groupedSpots.length} {groupedSpots.length === 1 ? "car" : "cars"} discovered ·{" "}
+        {totals.catches} total {totals.catches === 1 ? "catch" : "catches"} · {totals.points} pts
       </p>
 
       {/* The rarity counts double as the sort controls — tap one to filter,
@@ -147,7 +175,7 @@ function GaragePage() {
         </p>
       ) : (
         <ul className="mt-5 grid grid-cols-2 gap-2.5">
-          {visible.map((spot) => {
+          {visible.map(({ representative: spot, totalTimesSpotted }) => {
             const color = rarityVar[spot.car.rarity];
             return (
               <li key={spot.id}>
@@ -181,9 +209,9 @@ function GaragePage() {
                     {spot.car.rarity}
                   </span>
 
-                  {spot.timesSpotted > 1 ? (
+                  {totalTimesSpotted > 1 ? (
                     <span className="absolute top-1.5 left-1.5 rounded-full bg-background/60 px-1.5 py-0.5 font-data text-[0.55rem] font-bold text-foreground backdrop-blur-sm">
-                      x{spot.timesSpotted}
+                      x{totalTimesSpotted}
                     </span>
                   ) : null}
 
