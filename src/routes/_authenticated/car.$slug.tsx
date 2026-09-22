@@ -6,14 +6,7 @@ import { toast } from "sonner";
 
 import { StatCard, rarityText } from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
-import {
-  CAR_BY_SLUG,
-  RARITY_META,
-  RARITY_ORDER,
-  carLabel,
-  rarityPoints,
-  type Rarity,
-} from "@/lib/carCatalog";
+import { CAR_BY_SLUG, RARITY_ORDER, carLabel, rarityPoints, type Rarity } from "@/lib/carCatalog";
 import { SPEC_MODEL_OPTIONS } from "@/lib/vehicleSpecs";
 import { useRegistryModels } from "@/hooks/useRegistryModels";
 import {
@@ -113,7 +106,7 @@ function CarDetail() {
   const back = (
     <Link
       to="/garage"
-      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground"
+      className="inline-flex items-center gap-1.5 font-data text-xs font-bold uppercase tracking-widest text-accent"
     >
       <ArrowLeft className="size-3.5" aria-hidden="true" /> Garage
     </Link>
@@ -136,25 +129,16 @@ function CarDetail() {
 
       <div className="mt-5 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-data text-[0.6rem] font-bold uppercase text-accent">
+          <p className="font-data text-[0.6rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             Vehicle record // {car.year}
           </p>
-          <h1 className="mt-1 font-display text-3xl leading-tight font-bold uppercase">
-            {carLabel(car)}
-          </h1>
-          <p className="mt-1 font-data text-[0.7rem] text-muted-foreground">
-            {RARITY_META[car.rarity].blurb}
+          <h1 className="mt-1 font-bebas text-3xl leading-tight uppercase">{carLabel(car)}</h1>
+          <p className="mt-1 font-data text-[0.7rem] text-primary">
+            {[car.rarity, car.color, car.mods].filter(Boolean).join(" · ")}
           </p>
         </div>
         <RarityGauge rarity={car.rarity} />
       </div>
-      {(car.color || car.mods) && (
-        <p className="mt-3 font-data text-[0.65rem] text-muted-foreground">
-          This exact car
-          {car.color ? ` · ${car.color}` : ""}
-          {car.mods ? ` · ${car.mods}` : ""}
-        </p>
-      )}
 
       <div className="mt-5">
         <StatCard
@@ -575,7 +559,7 @@ function RarityGauge({ rarity }: { rarity: Rarity }) {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 last:border-0 last:pb-0">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="font-data text-muted-foreground">{label}</dt>
       <dd className="text-right font-display font-bold">{value}</dd>
     </div>
   );

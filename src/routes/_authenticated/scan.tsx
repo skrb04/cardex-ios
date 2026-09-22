@@ -522,37 +522,34 @@ function CaptureView({
 
         {/* Corner guidelines */}
         <span
-          className="pointer-events-none absolute left-5 top-40 size-10 border-l-4 border-t-4 border-primary/80"
+          className="pointer-events-none absolute left-5 top-40 size-10 border-l-4 border-t-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
           aria-hidden="true"
         />
         <span
-          className="pointer-events-none absolute right-5 top-40 size-10 border-r-4 border-t-4 border-primary/80"
+          className="pointer-events-none absolute right-5 top-40 size-10 border-r-4 border-t-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
           aria-hidden="true"
         />
         <span
-          className="pointer-events-none absolute bottom-24 left-5 size-10 border-b-4 border-l-4 border-primary/80"
+          className="pointer-events-none absolute bottom-24 left-5 size-10 border-b-4 border-l-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
           aria-hidden="true"
         />
         <span
-          className="pointer-events-none absolute bottom-24 right-5 size-10 border-b-4 border-r-4 border-primary/80"
+          className="pointer-events-none absolute bottom-24 right-5 size-10 border-b-4 border-r-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
           aria-hidden="true"
         />
 
         {/* Prompt overlay */}
         <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-background/95 via-background/55 to-transparent px-6 pb-16 pt-7">
-          <p className="text-center font-data text-xs font-bold uppercase text-accent">
+          <p className="text-center font-data text-xs font-bold uppercase text-primary">
             {takenCount === 0 ? "One photo is all it takes" : `${takenCount} saved to this card`}
           </p>
           <h1 className="mt-2 text-center font-bebas text-6xl uppercase tracking-wide">
             {takenCount === 0 ? "Snap it" : "Add more"}
           </h1>
-          <p className="mt-2 text-center text-base text-foreground">
+          <p className="mt-2 text-center font-data text-[0.7rem] leading-relaxed text-muted-foreground">
             {takenCount === 0
-              ? "Any part of the car works"
-              : "More shots of this same car, if you want"}
-          </p>
-          <p className="mt-1 text-center font-data text-[0.65rem] text-muted-foreground">
-            Front, back, side, a wheel or a close crop — angled and partial shots all count.
+              ? "Any part of the car works — front, back, side, a wheel or a close crop."
+              : "More shots of this same car, if you want — angled and partial shots all count."}
           </p>
         </div>
 

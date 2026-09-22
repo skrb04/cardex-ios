@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { RarityBadge } from "@/components/StatCard";
+import { rarityText } from "@/components/StatCard";
 import { RARITY_ORDER, carLabel, rarityPoints, type Rarity } from "@/lib/carCatalog";
 import { listSpots } from "@/lib/spots.functions";
 import { cn } from "@/lib/utils";
@@ -60,22 +60,16 @@ function GaragePage() {
 
   return (
     <main className="px-4 pt-7">
-      <div>
-        <div className="h-[0.6rem]" aria-hidden="true" />
-        <h1 className="mt-1 font-display text-3xl font-bold uppercase">Garage</h1>
-        <p className="mt-1 font-data text-[0.7rem] text-muted-foreground">
-          {spots.length} individual {spots.length === 1 ? "car" : "cars"} discovered ·{" "}
-          {totals.catches} total {totals.catches === 1 ? "catch" : "catches"} · {totals.points} pts
-        </p>
-      </div>
-
-      <p className="mt-3 border-l-2 border-primary pl-3 font-data text-[0.65rem] text-muted-foreground">
-        No limit — every car on the road can join your Cardex.
+      <div className="h-[0.8rem]" aria-hidden="true" />
+      <h1 className="font-bebas text-4xl uppercase leading-none">Garage</h1>
+      <p className="mt-2 font-data text-[0.7rem] text-muted-foreground">
+        {spots.length} individual {spots.length === 1 ? "car" : "cars"} discovered ·{" "}
+        {totals.catches} total {totals.catches === 1 ? "catch" : "catches"} · {totals.points} pts
       </p>
 
       {/* The rarity counts double as the sort controls — tap one to filter,
           tap it again to show everything. */}
-      <div className="mt-5 grid grid-cols-5 gap-1.5">
+      <div className="mt-5 grid grid-cols-5 gap-2">
         {RARITY_ORDER.map((tier) => {
           const active = filter === tier;
           return (
@@ -85,17 +79,19 @@ function GaragePage() {
               aria-pressed={active}
               onClick={() => setFilter(active ? "All" : tier)}
               className={cn(
-                "tech-panel px-1 py-2 text-center transition-colors",
-                active ? "border-primary bg-primary/15" : "hover:border-primary/60",
+                "flex flex-col items-center gap-1.5 rounded-[9px] border px-1 py-2.5 text-center transition-colors",
+                active
+                  ? "border-primary bg-primary/15 shadow-[0_0_8px_-1px_var(--primary)]"
+                  : "border-border bg-surface hover:border-primary/60",
               )}
             >
               <span
-                className={cn("mx-auto block size-1.5 rounded-full", rarityDot[tier])}
+                className={cn("block size-2 rounded-full", rarityDot[tier])}
                 aria-hidden="true"
               />
               <span
                 className={cn(
-                  "mt-1 block font-data text-base font-bold",
+                  "font-bebas text-lg leading-none",
                   active ? "text-primary" : undefined,
                 )}
               >
@@ -103,7 +99,7 @@ function GaragePage() {
               </span>
               <span
                 className={cn(
-                  "block font-data text-[0.48rem] uppercase",
+                  "font-data text-[0.42rem] leading-none uppercase",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >
@@ -143,43 +139,19 @@ function GaragePage() {
           No {filter.toLowerCase()} cars yet. Keep hunting.
         </p>
       ) : (
-        <ul className="mt-5 grid grid-cols-1 gap-3">
+        <ul className="mt-5 flex flex-col gap-3">
           {visible.map((spot) => (
             <li key={spot.id}>
               <Link
                 to="/car/$slug"
                 params={{ slug: spot.carSlug }}
-                className="tech-panel group flex items-center gap-3 overflow-hidden p-3 transition-colors hover:border-primary/60"
+                className="tech-panel group flex items-stretch overflow-hidden transition-colors hover:border-primary/60"
               >
                 <div
-                  className={cn("flex h-12 w-1 shrink-0 rounded-full", rarityDot[spot.car.rarity])}
+                  className={cn("w-1 shrink-0", rarityDot[spot.car.rarity])}
                   aria-hidden="true"
                 />
-                <div className="min-w-0 flex-1">
-                  <p className="font-data text-[0.55rem] font-bold uppercase tracking-wider text-muted-foreground">
-                    {spot.car.make}
-                  </p>
-                  <p className="truncate font-display text-base font-bold uppercase leading-tight">
-                    {spot.car.model}
-                  </p>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <span className="font-data text-xs text-muted-foreground">
-                      {spot.car.year}
-                      {spot.car.color ? ` · ${spot.car.color}` : ""}
-                    </span>
-                    <RarityBadge rarity={spot.car.rarity} />
-                    {spot.timesSpotted > 1 && (
-                      <span className="font-data text-[0.55rem] font-bold text-primary">
-                        x{spot.timesSpotted}
-                      </span>
-                    )}
-                  </div>
-                  <p className="font-data text-[0.5rem] uppercase text-muted-foreground">
-                    {spot.photos.length} {spot.photos.length === 1 ? "photo" : "photos"} on this
-                    card
-                  </p>
-                </div>
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-md bg-background">
+                <div className="relative size-[60px] shrink-0 overflow-hidden border-r border-border bg-background">
                   {spot.photoUrl ? (
                     <img
                       src={spot.photoUrl}
@@ -188,10 +160,36 @@ function GaragePage() {
                       loading="lazy"
                     />
                   ) : (
-                    <div className="flex size-full items-center justify-center text-[0.6rem] text-muted-foreground">
+                    <div className="flex size-full items-center justify-center text-[0.5rem] text-muted-foreground">
                       No photo
                     </div>
                   )}
+                </div>
+                <div className="min-w-0 flex-1 px-3.5 py-3">
+                  <p className="font-data text-[0.5rem] font-bold uppercase tracking-wider text-muted-foreground">
+                    {spot.car.make}
+                  </p>
+                  <p className="truncate font-bebas text-xl leading-none uppercase">
+                    {spot.car.model}
+                  </p>
+                  <p className="mt-1.5 font-data text-[0.65rem] text-muted-foreground">
+                    {spot.car.year}
+                    {spot.car.color ? ` · ${spot.car.color}` : ""}
+                    {spot.timesSpotted > 1 ? ` · x${spot.timesSpotted}` : ""}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end justify-center gap-1 px-3.5 py-3">
+                  <span
+                    className={cn(
+                      "font-data text-[0.56rem] font-bold tracking-wide uppercase",
+                      rarityText[spot.car.rarity],
+                    )}
+                  >
+                    {spot.car.rarity}
+                  </span>
+                  <span className="font-data text-[0.52rem] text-muted-foreground/70">
+                    {spot.photos.length} {spot.photos.length === 1 ? "photo" : "photos"}
+                  </span>
                 </div>
               </Link>
             </li>

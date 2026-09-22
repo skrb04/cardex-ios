@@ -129,22 +129,26 @@ function AlertsPage() {
     <main className="px-4 pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <Link
         to="/feed"
-        className="inline-flex items-center gap-2 font-data text-[0.65rem] font-bold uppercase text-muted-foreground"
+        className="inline-flex items-center gap-2 font-data text-[0.65rem] font-bold uppercase text-accent"
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> Home
       </Link>
-      <div className="mt-4 h-[0.6rem]" aria-hidden="true" />
-      <h1 className="mt-1 font-display text-3xl font-bold uppercase">Alerts</h1>
+      <p className="mt-4 font-data text-[0.6rem] font-bold uppercase tracking-[0.16em] text-primary">
+        Signals // Live
+      </p>
+      <h1 className="mt-1 font-bebas text-4xl uppercase leading-none">Alerts</h1>
 
       {permission !== "granted" ? (
         <button
           type="button"
           onClick={() => void askForPopups()}
-          className="tech-panel mt-5 flex w-full items-center gap-3 px-4 py-3 text-left"
+          className="tech-panel mt-5 flex w-full items-center gap-3 border-primary px-4 py-3 text-left shadow-[0_0_14px_-4px_var(--primary)]"
         >
           <BellRing className="size-5 text-primary" aria-hidden="true" />
           <span className="flex-1">
-            <span className="block font-display text-sm font-bold uppercase">Turn on pop-ups</span>
+            <span className="block font-bebas text-base uppercase leading-none">
+              Turn on pop-ups
+            </span>
             <span className="block font-data text-[0.65rem] text-muted-foreground">
               Get a pop-up on your phone for friend requests, trades and the daily pick.
             </span>
@@ -183,9 +187,7 @@ function AlertsPage() {
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
                 <span className="flex-1">
-                  <span className="block font-display text-sm font-bold uppercase leading-tight">
-                    {item.title}
-                  </span>
+                  <span className="block text-[0.8rem] leading-tight font-bold">{item.title}</span>
                   {item.body ? (
                     <span className="mt-0.5 block font-data text-[0.65rem] text-muted-foreground">
                       {item.body}
