@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { rarityText } from "@/components/StatCard";
 import { RARITY_ORDER, carLabel, rarityPoints, type Rarity } from "@/lib/carCatalog";
 import { listSpots } from "@/lib/spots.functions";
 import { cn } from "@/lib/utils";
@@ -32,6 +31,14 @@ const rarityDot: Record<Rarity, string> = {
   Rare: "bg-rarity-rare",
   Exotic: "bg-rarity-exotic",
   Legendary: "bg-rarity-legendary",
+};
+
+const rarityVar: Record<Rarity, string> = {
+  Common: "var(--rarity-common)",
+  Uncommon: "var(--rarity-uncommon)",
+  Rare: "var(--rarity-rare)",
+  Exotic: "var(--rarity-exotic)",
+  Legendary: "var(--rarity-legendary)",
 };
 
 function GaragePage() {
@@ -139,19 +146,17 @@ function GaragePage() {
           No {filter.toLowerCase()} cars yet. Keep hunting.
         </p>
       ) : (
-        <ul className="mt-5 flex flex-col gap-3">
-          {visible.map((spot) => (
-            <li key={spot.id}>
-              <Link
-                to="/car/$slug"
-                params={{ slug: spot.carSlug }}
-                className="tech-panel group flex items-stretch overflow-hidden transition-colors hover:border-primary/60"
-              >
-                <div
-                  className={cn("w-1 shrink-0", rarityDot[spot.car.rarity])}
-                  aria-hidden="true"
-                />
-                <div className="relative w-[60px] shrink-0 self-stretch overflow-hidden border-r border-border bg-background">
+        <ul className="mt-5 grid grid-cols-2 gap-2.5">
+          {visible.map((spot) => {
+            const color = rarityVar[spot.car.rarity];
+            return (
+              <li key={spot.id}>
+                <Link
+                  to="/car/$slug"
+                  params={{ slug: spot.carSlug }}
+                  className="relative block aspect-3/4 overflow-hidden rounded-xl border bg-surface transition-transform active:scale-[0.98]"
+                  style={{ borderColor: color, boxShadow: `0 0 10px -2px ${color}` }}
+                >
                   {spot.photoUrl ? (
                     <img
                       src={spot.photoUrl}
@@ -160,40 +165,40 @@ function GaragePage() {
                       loading="lazy"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center text-[0.5rem] text-muted-foreground">
+                    <div className="absolute inset-0 flex items-center justify-center text-center text-[0.6rem] text-muted-foreground">
                       No photo
                     </div>
                   )}
-                </div>
-                <div className="min-w-0 flex-1 px-3.5 py-3">
-                  <p className="font-data text-[0.5rem] font-bold uppercase tracking-wider text-muted-foreground">
-                    {spot.car.make}
-                  </p>
-                  <p className="truncate font-bebas text-xl leading-none uppercase">
-                    {spot.car.model}
-                  </p>
-                  <p className="mt-1.5 font-data text-[0.65rem] text-muted-foreground">
-                    {spot.car.year}
-                    {spot.car.color ? ` · ${spot.car.color}` : ""}
-                    {spot.timesSpotted > 1 ? ` · x${spot.timesSpotted}` : ""}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end justify-center gap-1 px-3.5 py-3">
+
                   <span
-                    className={cn(
-                      "font-data text-[0.56rem] font-bold tracking-wide uppercase",
-                      rarityText[spot.car.rarity],
-                    )}
+                    className="absolute top-1.5 right-1.5 rounded-full border px-1.5 py-0.5 font-data text-[0.5rem] font-bold uppercase backdrop-blur-sm"
+                    style={{
+                      borderColor: color,
+                      color,
+                      background: "color-mix(in oklab, var(--background) 55%, transparent)",
+                    }}
                   >
                     {spot.car.rarity}
                   </span>
-                  <span className="font-data text-[0.52rem] text-muted-foreground/70">
-                    {spot.photos.length} {spot.photos.length === 1 ? "photo" : "photos"}
-                  </span>
-                </div>
-              </Link>
-            </li>
-          ))}
+
+                  {spot.timesSpotted > 1 ? (
+                    <span className="absolute top-1.5 left-1.5 rounded-full bg-background/60 px-1.5 py-0.5 font-data text-[0.55rem] font-bold text-foreground backdrop-blur-sm">
+                      x{spot.timesSpotted}
+                    </span>
+                  ) : null}
+
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/60 to-transparent px-2.5 pt-8 pb-2.5">
+                    <p className="truncate font-data text-[0.45rem] font-bold tracking-wider text-muted-foreground uppercase">
+                      {spot.car.make}
+                    </p>
+                    <p className="truncate font-bebas text-lg leading-none uppercase">
+                      {spot.car.model}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </main>
