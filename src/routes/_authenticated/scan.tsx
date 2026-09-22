@@ -489,7 +489,7 @@ function CaptureView({
   const takenCount = shots.length;
 
   return (
-    <main className="fixed inset-x-0 top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex flex-col bg-background pt-[env(safe-area-inset-top)]">
+    <main className="fixed inset-x-0 top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 overflow-hidden bg-background pt-[env(safe-area-inset-top)]">
       <input
         ref={inputRef}
         type="file"
@@ -503,167 +503,165 @@ function CaptureView({
         }}
       />
 
-      {/* Viewfinder — fills the screen */}
-      <div className="relative flex-1 overflow-hidden">
-        {activeShot ? (
-          <img
-            src={activeShot}
-            alt={`Photo ${activeIndex + 1} of this car`}
-            className="absolute inset-0 size-full object-cover"
+      <div className="relative flex h-full flex-col overflow-hidden">
+        {/* Background layer */}
+        <div className="absolute inset-0" aria-hidden="true">
+          {activeShot ? (
+            <>
+              <img
+                src={activeShot}
+                alt={`Photo ${activeIndex + 1} of this car`}
+                className="absolute inset-0 size-full object-cover"
+              />
+              <div className="absolute inset-0 bg-background/55" />
+            </>
+          ) : (
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 36%, color-mix(in oklab, var(--surface) 130%, transparent), var(--background) 68%)",
+              }}
+            />
+          )}
+        </div>
+
+        {/* Foreground content, layered above the background */}
+        <div className="relative z-10 flex h-full flex-col">
+          {/* Corner guidelines */}
+          <span
+            className="pointer-events-none absolute top-[5.75rem] left-[1.625rem] size-[1.625rem] border-t-2 border-l-2 border-accent drop-shadow-[0_0_5px_var(--accent)]"
+            aria-hidden="true"
           />
-        ) : (
-          <div className="absolute inset-0 bg-surface" aria-hidden="true">
-            <div className="flex size-full flex-col items-center justify-center gap-3 text-muted-foreground">
-              <Camera className="size-12 text-accent" aria-hidden="true" />
-              <p className="font-data text-xs uppercase">Tap shutter // open camera</p>
+          <span
+            className="pointer-events-none absolute top-[5.75rem] right-[1.625rem] size-[1.625rem] border-t-2 border-r-2 border-accent drop-shadow-[0_0_5px_var(--accent)]"
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute bottom-[13.75rem] left-[1.625rem] size-[1.625rem] border-b-2 border-l-2 border-accent drop-shadow-[0_0_5px_var(--accent)]"
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute bottom-[13.75rem] right-[1.625rem] size-[1.625rem] border-r-2 border-b-2 border-accent drop-shadow-[0_0_5px_var(--accent)]"
+            aria-hidden="true"
+          />
+
+          <div className="mt-[9.5rem] flex flex-col gap-2 px-10 text-center">
+            <p className="font-data text-[0.625rem] font-bold tracking-[0.2em] text-primary uppercase">
+              {takenCount === 0 ? "One photo is all it takes" : `${takenCount} saved to this card`}
+            </p>
+            <h1 className="font-bebas text-[2.875rem] leading-[0.95] text-foreground uppercase">
+              {takenCount === 0 ? "Snap it" : "Add more"}
+            </h1>
+            <p className="font-data text-[0.6875rem] leading-[1.5] text-muted-foreground">
+              {takenCount === 0
+                ? "Any part of the car works — front, back, side, a wheel or a close crop."
+                : "More shots of this same car, if you want — angled and partial shots all count."}
+            </p>
+          </div>
+
+          <div className="flex-1" />
+
+          {takenCount > 0 && (
+            <div className="-mx-1 mb-2 flex gap-2 overflow-x-auto px-[1.125rem] pb-1">
+              {shots.map((shot, index) => (
+                <div key={index} className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveIndex(index)}
+                    aria-label={`View photo ${index + 1}`}
+                    className={cn(
+                      "block size-16 overflow-hidden rounded-md border transition-colors",
+                      index === activeIndex ? "border-primary" : "border-border",
+                    )}
+                  >
+                    <img src={shot} alt="" className="size-full object-cover" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(index)}
+                    aria-label={`Remove photo ${index + 1}`}
+                    className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full border border-border bg-background text-muted-foreground"
+                  >
+                    <Trash2 className="size-3" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+              {takenCount < MAX_PHOTOS_PER_SAVE && (
+                <button
+                  type="button"
+                  onClick={onShutter}
+                  aria-label="Add another photo"
+                  className="flex size-16 shrink-0 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border text-muted-foreground"
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  <span className="font-data text-[0.5rem] uppercase">Add</span>
+                </button>
+              )}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Corner guidelines */}
-        <span
-          className="pointer-events-none absolute left-5 top-40 size-10 border-l-4 border-t-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
-          aria-hidden="true"
-        />
-        <span
-          className="pointer-events-none absolute right-5 top-40 size-10 border-r-4 border-t-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
-          aria-hidden="true"
-        />
-        <span
-          className="pointer-events-none absolute bottom-24 left-5 size-10 border-b-4 border-l-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
-          aria-hidden="true"
-        />
-        <span
-          className="pointer-events-none absolute bottom-24 right-5 size-10 border-b-4 border-r-4 border-accent drop-shadow-[0_0_5px_var(--accent)]"
-          aria-hidden="true"
-        />
-
-        {/* Prompt overlay */}
-        <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-background/95 via-background/55 to-transparent px-6 pb-16 pt-7">
-          <p className="text-center font-data text-xs font-bold uppercase text-primary">
-            {takenCount === 0 ? "One photo is all it takes" : `${takenCount} saved to this card`}
-          </p>
-          <h1 className="mt-2 text-center font-bebas text-6xl uppercase tracking-wide">
-            {takenCount === 0 ? "Snap it" : "Add more"}
-          </h1>
-          <p className="mt-2 text-center font-data text-[0.7rem] leading-relaxed text-muted-foreground">
-            {takenCount === 0
-              ? "Any part of the car works — front, back, side, a wheel or a close crop."
-              : "More shots of this same car, if you want — angled and partial shots all count."}
-          </p>
-        </div>
-
-        {/* Footer strip across the viewfinder bottom */}
-        <div className="absolute inset-x-6 bottom-4">
-          <div className="flex items-center justify-between font-data text-[0.58rem] font-bold uppercase text-muted-foreground">
-            <span>
-              {takenCount} {takenCount === 1 ? "photo" : "photos"}
-            </span>
-            <span>Extras stack on one card</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Control deck */}
-      <div className="border-t border-border bg-background px-5 pb-5 pt-4">
-        {takenCount > 0 && (
-          <div className="mb-4 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-            {shots.map((shot, index) => (
-              <div key={index} className="relative shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setActiveIndex(index)}
-                  aria-label={`View photo ${index + 1}`}
-                  className={cn(
-                    "block size-20 overflow-hidden rounded-md border transition-colors",
-                    index === activeIndex ? "border-primary" : "border-border",
-                  )}
-                >
-                  <img src={shot} alt="" className="size-full object-cover" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onRemove(index)}
-                  aria-label={`Remove photo ${index + 1}`}
-                  className="absolute -right-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full border border-border bg-background text-muted-foreground"
-                >
-                  <Trash2 className="size-3" aria-hidden="true" />
-                </button>
-              </div>
-            ))}
-            {takenCount < MAX_PHOTOS_PER_SAVE && (
-              <button
-                type="button"
-                onClick={onShutter}
-                aria-label="Add another photo"
-                className="flex size-20 shrink-0 flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border text-muted-foreground"
-              >
-                <Plus className="size-5" aria-hidden="true" />
-                <span className="font-data text-[0.55rem] uppercase">Add</span>
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Shutter + Done row */}
-        <div className="flex items-center justify-center gap-6">
-          {takenCount > 0 ? (
+          <div className="flex items-center justify-center gap-[1.875rem] pb-[0.625rem]">
             <button
               type="button"
               onClick={onReset}
               aria-label="Start over"
-              className="flex size-14 items-center justify-center rounded-full border-2 border-border text-muted-foreground"
+              className="flex size-[2.875rem] items-center justify-center rounded-full border border-border bg-surface"
             >
-              <RefreshCw className="size-5" aria-hidden="true" />
+              <RefreshCw className="size-[1.125rem] text-muted-foreground" aria-hidden="true" />
             </button>
-          ) : (
-            <span className="size-14" aria-hidden="true" />
-          )}
 
-          <button
-            type="button"
-            onClick={onShutter}
-            aria-label={takenCount === 0 ? "Take a photo" : "Take another photo"}
-            className="flex size-24 items-center justify-center rounded-full border-4 border-primary bg-surface shadow-[0_0_30px_-4px_var(--primary)] transition-transform active:scale-95"
-          >
-            <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Camera className="size-8" aria-hidden="true" />
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={onShutter}
+              aria-label={takenCount === 0 ? "Take a photo" : "Take another photo"}
+              className="flex size-[4.875rem] items-center justify-center rounded-full border-[3px] border-primary bg-surface shadow-[0_0_20px_-2px_var(--primary)] transition-transform active:scale-95"
+            >
+              <span className="size-[3.625rem] rounded-full border-2 border-border bg-background" />
+            </button>
 
-          {takenCount > 0 ? (
             <button
               type="button"
               onClick={onDone}
+              disabled={takenCount === 0}
               aria-label="Done — identify this car"
-              className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_0_24px_-4px_var(--primary)] transition-transform active:scale-95"
+              className={cn(
+                "flex size-[2.875rem] items-center justify-center rounded-full border bg-surface transition-opacity",
+                takenCount > 0 ? "border-accent opacity-100" : "border-border opacity-35",
+              )}
             >
-              <Zap className="size-6" aria-hidden="true" />
+              <Zap className="size-[1.125rem] text-accent" aria-hidden="true" />
             </button>
-          ) : (
-            <span className="size-14" aria-hidden="true" />
-          )}
+          </div>
+
+          <div className="flex flex-col gap-2 px-[1.125rem] pb-[0.875rem]">
+            <button
+              type="button"
+              onClick={onDone}
+              disabled={takenCount === 0}
+              className={cn(
+                "tech-panel w-full py-3 text-center font-bebas text-lg tracking-[0.04em] uppercase",
+                takenCount > 0
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "text-muted-foreground/50",
+              )}
+            >
+              Identify this car
+            </button>
+            <p className="text-center font-data text-[0.59rem] tracking-[0.06em] text-muted-foreground/70 uppercase">
+              {takenCount} {takenCount === 1 ? "photo" : "photos"} · extras stack on one card
+            </p>
+            {takenCount > 0 && (
+              <button
+                type="button"
+                onClick={onSaveShots}
+                className="font-data text-[0.6rem] text-muted-foreground/70 underline underline-offset-2"
+              >
+                Save shots to my photos
+              </button>
+            )}
+          </div>
         </div>
-
-        {takenCount > 0 && (
-          <button
-            type="button"
-            onClick={onDone}
-            className="tech-button mt-4 w-full bg-primary py-4 text-sm text-primary-foreground shadow-[0_0_22px_-8px_var(--primary)]"
-          >
-            Identify this car
-          </button>
-        )}
-
-        {takenCount > 0 && (
-          <button
-            type="button"
-            onClick={onSaveShots}
-            className="tech-button mt-3 flex w-full items-center justify-center gap-2 border border-border py-3 text-[0.65rem] text-muted-foreground"
-          >
-            <Download className="size-3.5" aria-hidden="true" /> Save shots to my photos
-          </button>
-        )}
       </div>
     </main>
   );
