@@ -108,68 +108,92 @@ function ProfilePage() {
         <p className="mt-5 text-sm text-muted-foreground">Couldn't load your profile.</p>
       ) : (
         <>
-          <section className="tech-panel mt-5 flex items-start justify-between gap-3 p-5 shadow-[0_0_20px_-6px_var(--primary)]">
-            <div className="min-w-0">
-              {editing ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    autoFocus
-                    className="min-w-0 flex-1 rounded-md border border-primary bg-background px-2.5 py-1.5 font-bebas text-3xl uppercase outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => save.mutate()}
-                    disabled={save.isPending}
-                    aria-label="Save name"
-                    className="tech-button shrink-0 bg-primary px-3 py-2 text-primary-foreground disabled:opacity-60"
-                  >
-                    <Check className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <h1 className="truncate font-bebas text-5xl uppercase leading-none">
-                    {profile.displayName}
-                  </h1>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(true)}
-                    aria-label="Edit name"
-                    className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <Pencil className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => void copyCode()}
-                disabled={!profile.friendCode}
-                className="mt-3 flex items-center gap-2 font-data text-2xl font-bold text-accent drop-shadow-[0_0_8px_var(--accent)]"
-              >
-                {profile.friendCode ?? "········"}
-                {copied ? (
-                  <Check className="size-4 text-accent" aria-hidden="true" />
+          <section className="tech-panel foil mt-5 p-7 shadow-[0_0_28px_-6px_var(--primary)]">
+            <span className="foil-sheen" aria-hidden="true" />
+            <div
+              className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full blur-2xl"
+              style={{
+                background:
+                  "radial-gradient(circle, color-mix(in oklab, var(--accent) 35%, transparent), transparent 70%)",
+              }}
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-14 -left-10 size-40 rounded-full blur-2xl"
+              style={{
+                background:
+                  "radial-gradient(circle, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%)",
+              }}
+              aria-hidden="true"
+            />
+
+            <div className="relative flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                {editing ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      autoFocus
+                      className="min-w-0 flex-1 rounded-md border border-primary bg-background px-2.5 py-1.5 font-bebas text-3xl uppercase outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => save.mutate()}
+                      disabled={save.isPending}
+                      aria-label="Save name"
+                      className="tech-button shrink-0 bg-primary px-3 py-2 text-primary-foreground disabled:opacity-60"
+                    >
+                      <Check className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 ) : (
-                  <Copy className="size-4 text-muted-foreground" aria-hidden="true" />
+                  <div className="flex items-center gap-2">
+                    <h1 className="truncate font-bebas text-6xl uppercase leading-none">
+                      {profile.displayName}
+                    </h1>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(true)}
+                      aria-label="Edit name"
+                      className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <Pencil className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
-              </button>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-2.5">
-              <div className="flex items-center gap-2">
-                <Trophy
-                  className="size-8 text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]"
-                  aria-hidden="true"
-                />
-                <span className="font-bebas text-4xl leading-none text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]">
-                  {profile.trophies}
+                <button
+                  type="button"
+                  onClick={() => void copyCode()}
+                  disabled={!profile.friendCode}
+                  className="mt-4 flex items-center gap-2 font-data text-2xl font-bold text-accent drop-shadow-[0_0_8px_var(--accent)]"
+                >
+                  {profile.friendCode ?? "········"}
+                  {copied ? (
+                    <Check className="size-4 text-accent" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-4 text-muted-foreground" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              <div className="h-24 w-px shrink-0 self-center bg-border" aria-hidden="true" />
+
+              <div className="flex shrink-0 flex-col items-end gap-3">
+                <div className="flex items-center gap-2">
+                  <Trophy
+                    className="size-9 text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]"
+                    aria-hidden="true"
+                  />
+                  <span className="font-bebas text-5xl leading-none text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]">
+                    {profile.trophies}
+                  </span>
+                </div>
+                <span className="font-data text-base font-bold">
+                  {profile.points.toLocaleString()}{" "}
+                  <span className="text-muted-foreground">pts</span>
                 </span>
               </div>
-              <span className="font-data text-sm font-bold">
-                {profile.points.toLocaleString()} <span className="text-muted-foreground">pts</span>
-              </span>
             </div>
           </section>
 
