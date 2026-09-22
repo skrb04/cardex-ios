@@ -519,8 +519,7 @@ function CaptureView({
             <div
               className="absolute inset-0"
               style={{
-                background:
-                  "radial-gradient(circle at 50% 36%, color-mix(in oklab, var(--surface) 130%, transparent), var(--background) 68%)",
+                background: "radial-gradient(circle at 50% 36%, #1b1824, var(--background) 68%)",
               }}
             />
           )}
