@@ -61,9 +61,7 @@ function GaragePage() {
   return (
     <main className="px-4 pt-7">
       <div>
-        <p className="font-data text-[0.6rem] font-bold uppercase text-accent">
-          Collection // Online
-        </p>
+        <div className="h-[0.6rem]" aria-hidden="true" />
         <h1 className="mt-1 font-display text-3xl font-bold uppercase">Garage</h1>
         <p className="mt-1 font-data text-[0.7rem] text-muted-foreground">
           {spots.length} individual {spots.length === 1 ? "car" : "cars"} discovered ·{" "}

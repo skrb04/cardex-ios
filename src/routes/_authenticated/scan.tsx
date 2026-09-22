@@ -543,7 +543,7 @@ function CaptureView({
           <p className="text-center font-data text-xs font-bold uppercase text-accent">
             {takenCount === 0 ? "One photo is all it takes" : `${takenCount} saved to this card`}
           </p>
-          <h1 className="mt-2 text-center font-display text-5xl font-bold uppercase italic">
+          <h1 className="mt-2 text-center font-bebas text-6xl uppercase tracking-wide">
             {takenCount === 0 ? "Snap it" : "Add more"}
           </h1>
           <p className="mt-2 text-center text-base text-foreground">

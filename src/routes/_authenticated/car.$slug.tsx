@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Car, Download, Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-import { StatCard } from "@/components/StatCard";
+import { StatCard, rarityText } from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
 import {
   CAR_BY_SLUG,
@@ -134,15 +134,20 @@ function CarDetail() {
     <main className="px-4 pt-7">
       {back}
 
-      <p className="mt-5 font-data text-[0.6rem] font-bold uppercase text-accent">
-        Vehicle record // {car.year}
-      </p>
-      <h1 className="mt-1 font-display text-3xl leading-tight font-bold uppercase">
-        {carLabel(car)}
-      </h1>
-      <p className="mt-1 font-data text-[0.7rem] text-muted-foreground">
-        {RARITY_META[car.rarity].blurb}
-      </p>
+      <div className="mt-5 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-data text-[0.6rem] font-bold uppercase text-accent">
+            Vehicle record // {car.year}
+          </p>
+          <h1 className="mt-1 font-display text-3xl leading-tight font-bold uppercase">
+            {carLabel(car)}
+          </h1>
+          <p className="mt-1 font-data text-[0.7rem] text-muted-foreground">
+            {RARITY_META[car.rarity].blurb}
+          </p>
+        </div>
+        <RarityGauge rarity={car.rarity} />
+      </div>
       {(car.color || car.mods) && (
         <p className="mt-3 font-data text-[0.65rem] text-muted-foreground">
           This exact car
@@ -529,6 +534,41 @@ function EditCarForm({ spot, onDone }: { spot: SpotRecord; onDone: () => void })
         </Button>
       </div>
     </section>
+  );
+}
+
+const RARITY_FILL: Record<Rarity, number> = {
+  Common: 0.2,
+  Uncommon: 0.4,
+  Rare: 0.6,
+  Exotic: 0.8,
+  Legendary: 1,
+};
+
+/** Dashboard-style dial: a ring filled to this car's rarity tier, car glyph at center. */
+function RarityGauge({ rarity }: { rarity: Rarity }) {
+  const radius = 30;
+  const circumference = 2 * Math.PI * radius;
+  const dash = circumference * RARITY_FILL[rarity];
+  return (
+    <div className={cn("relative size-[72px] shrink-0", rarityText[rarity])}>
+      <svg viewBox="0 0 72 72" className="size-full -rotate-90">
+        <circle cx="36" cy="36" r={radius} fill="none" stroke="var(--border)" strokeWidth="6" />
+        <circle
+          cx="36"
+          cy="36"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={`${dash} ${circumference}`}
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <Car className="size-6" aria-hidden="true" />
+      </div>
+    </div>
   );
 }
 

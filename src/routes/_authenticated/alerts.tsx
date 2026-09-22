@@ -56,6 +56,24 @@ const icons: Record<string, typeof Bell> = {
   crown_taken: Crown,
 };
 
+const CHIP_STYLES = {
+  primary: "border-primary bg-primary/15 text-primary",
+  accent: "border-accent bg-accent/15 text-accent",
+  legendary: "border-rarity-legendary bg-rarity-legendary/15 text-rarity-legendary",
+  uncommon: "border-rarity-uncommon bg-rarity-uncommon/15 text-rarity-uncommon",
+} as const;
+
+const kindChip: Record<string, keyof typeof CHIP_STYLES> = {
+  friend_request: "uncommon",
+  friend_accepted: "uncommon",
+  trade_offer: "primary",
+  trade_accepted: "primary",
+  trade_declined: "primary",
+  car_of_the_day: "primary",
+  friend_catch: "accent",
+  crown_taken: "legendary",
+};
+
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.round(diff / 60000);
@@ -115,9 +133,7 @@ function AlertsPage() {
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> Home
       </Link>
-      <p className="mt-4 font-data text-[0.6rem] font-bold uppercase text-accent">
-        Signals // Live
-      </p>
+      <div className="mt-4 h-[0.6rem]" aria-hidden="true" />
       <h1 className="mt-1 font-display text-3xl font-bold uppercase">Alerts</h1>
 
       {permission !== "granted" ? (
@@ -154,15 +170,18 @@ function AlertsPage() {
         ) : (
           items.map((item) => {
             const Icon = icons[item.kind] ?? Bell;
+            const chip = CHIP_STYLES[kindChip[item.kind] ?? "primary"];
             const body = (
               <span className="flex flex-1 items-start gap-3">
-                <Icon
+                <span
                   className={cn(
-                    "mt-0.5 size-5",
-                    item.readAt ? "text-muted-foreground" : "text-primary",
+                    "flex size-9 shrink-0 items-center justify-center rounded-lg border",
+                    chip,
+                    item.readAt && "opacity-50",
                   )}
-                  aria-hidden="true"
-                />
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
                 <span className="flex-1">
                   <span className="block font-display text-sm font-bold uppercase leading-tight">
                     {item.title}
