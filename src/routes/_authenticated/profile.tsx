@@ -201,22 +201,25 @@ function ProfilePage() {
             <Link
               to="/spot/$spotId"
               params={{ spotId: profile.bestCar.spotId ?? "" }}
-              className="tech-panel mt-4 flex items-center gap-3 p-4 transition-colors hover:border-accent/60"
+              className="tech-panel mt-4 block overflow-hidden transition-colors hover:border-accent/60"
             >
-              {profile.bestCar.photoUrl ? (
-                <img
-                  src={profile.bestCar.photoUrl}
-                  alt=""
-                  className="size-16 shrink-0 rounded-sm object-cover"
-                />
-              ) : null}
-              <div className="min-w-0">
-                <p className="font-data text-[0.58rem] font-bold uppercase text-muted-foreground">
-                  Best car
-                </p>
-                <p className="truncate font-bebas text-2xl uppercase leading-none">
-                  {profile.bestCar.year} {profile.bestCar.make} {profile.bestCar.model}
-                </p>
+              <div className="relative h-64 w-full">
+                {profile.bestCar.photoUrl ? (
+                  <img src={profile.bestCar.photoUrl} alt="" className="size-full object-cover" />
+                ) : (
+                  <div className="flex size-full items-center justify-center bg-surface text-xs text-muted-foreground">
+                    No photo yet
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/10 to-transparent" />
+                <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 font-data text-[0.6rem] font-bold uppercase tracking-wider text-foreground backdrop-blur-md">
+                  <Trophy className="size-3 text-rarity-legendary" aria-hidden="true" /> Best car
+                </span>
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <p className="font-bebas text-4xl leading-none uppercase drop-shadow-lg">
+                    {profile.bestCar.year} {profile.bestCar.make} {profile.bestCar.model}
+                  </p>
+                </div>
               </div>
             </Link>
           ) : (
