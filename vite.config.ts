@@ -9,9 +9,11 @@ import tsConfigPaths from "vite-tsconfig-paths";
 // launches offline; only Supabase calls (and the two Edge Functions) touch
 // the network.
 export default defineConfig({
-  // Relative asset paths: works whether this build is served from a domain
-  // root (Capacitor's local scheme) or a sub-path (e.g. a hosted preview).
-  base: "./",
+  // Relative asset paths for the Capacitor bundle (works from its local file
+  // scheme). Hosted web deploys (Vercel sets VERCEL=1 at build time) use an
+  // absolute root base instead, since relative paths break on a refresh of a
+  // multi-segment route like /car/some-slug.
+  base: process.env["VERCEL"] ? "/" : "./",
   plugins: [
     tsConfigPaths(),
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
