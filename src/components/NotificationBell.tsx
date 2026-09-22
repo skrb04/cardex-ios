@@ -13,7 +13,7 @@ export function NotificationBell({ className }: { className?: string }) {
       preload="intent"
       aria-label={unread > 0 ? `Alerts, ${unread} unread` : "Alerts"}
       className={cn(
-        "relative flex size-11 items-center justify-center rounded-lg border border-border bg-surface/80 text-foreground transition-colors duration-200 active:scale-[0.97]",
+        "relative flex size-11 items-center justify-center rounded-full border border-accent bg-surface/80 text-foreground transition-colors duration-200 active:scale-[0.97]",
         className,
       )}
     >

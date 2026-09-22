@@ -13,6 +13,8 @@ export interface SpotterProfile {
   friendCode: string | null;
   points: number;
   carsCaught: number;
+  /** Distinct days this spotter's own car has won the friends Car of the Day. */
+  trophies: number;
   clanName: string | null;
   clanCrestKey: ClanCrestKey | null;
   bestCar: {
@@ -50,6 +52,7 @@ export async function getSpotterProfile(
     friendCode: string | null;
     points: number;
     carsCaught: number;
+    trophies: number;
     clanName: string | null;
     clanCrestKey: ClanCrestKey | null;
     bestCar: {
@@ -79,6 +82,7 @@ export async function getSpotterProfile(
     friendCode: raw.friendCode,
     points: raw.points,
     carsCaught: raw.carsCaught ?? 0,
+    trophies: raw.trophies ?? 0,
     clanName: raw.clanName,
     clanCrestKey: raw.clanCrestKey ?? null,
     bestCar: raw.bestCar

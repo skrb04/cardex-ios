@@ -19,6 +19,7 @@ import { Route as AuthenticatedFeedRouteImport } from './routes/_authenticated/f
 import { Route as AuthenticatedGarageRouteImport } from './routes/_authenticated/garage'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedScanRouteImport } from './routes/_authenticated/scan'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTradeRouteImport } from './routes/_authenticated/trade'
 import { Route as AuthenticatedAddPhotosSlugRouteImport } from './routes/_authenticated/add-photos.$slug'
 import { Route as AuthenticatedCarSlugRouteImport } from './routes/_authenticated/car.$slug'
@@ -74,6 +75,11 @@ const AuthenticatedScanRoute = AuthenticatedScanRouteImport.update({
   path: '/scan',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTradeRoute = AuthenticatedTradeRouteImport.update({
   id: '/trade',
   path: '/trade',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/garage': typeof AuthenticatedGarageRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/scan': typeof AuthenticatedScanRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/trade': typeof AuthenticatedTradeRoute
   '/add-photos/$slug': typeof AuthenticatedAddPhotosSlugRoute
   '/car/$slug': typeof AuthenticatedCarSlugRoute
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/garage': typeof AuthenticatedGarageRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/scan': typeof AuthenticatedScanRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/trade': typeof AuthenticatedTradeRoute
   '/add-photos/$slug': typeof AuthenticatedAddPhotosSlugRoute
   '/car/$slug': typeof AuthenticatedCarSlugRoute
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/_authenticated/garage': typeof AuthenticatedGarageRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/scan': typeof AuthenticatedScanRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/trade': typeof AuthenticatedTradeRoute
   '/_authenticated/add-photos/$slug': typeof AuthenticatedAddPhotosSlugRoute
   '/_authenticated/car/$slug': typeof AuthenticatedCarSlugRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/garage'
     | '/profile'
     | '/scan'
+    | '/settings'
     | '/trade'
     | '/add-photos/$slug'
     | '/car/$slug'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/garage'
     | '/profile'
     | '/scan'
+    | '/settings'
     | '/trade'
     | '/add-photos/$slug'
     | '/car/$slug'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/_authenticated/garage'
     | '/_authenticated/profile'
     | '/_authenticated/scan'
+    | '/_authenticated/settings'
     | '/_authenticated/trade'
     | '/_authenticated/add-photos/$slug'
     | '/_authenticated/car/$slug'
@@ -270,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedScanRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/trade': {
       id: '/_authenticated/trade'
       path: '/trade'
@@ -309,6 +328,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedGarageRoute: typeof AuthenticatedGarageRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedScanRoute: typeof AuthenticatedScanRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTradeRoute: typeof AuthenticatedTradeRoute
   AuthenticatedAddPhotosSlugRoute: typeof AuthenticatedAddPhotosSlugRoute
   AuthenticatedCarSlugRoute: typeof AuthenticatedCarSlugRoute
@@ -323,6 +343,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedGarageRoute: AuthenticatedGarageRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedScanRoute: AuthenticatedScanRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTradeRoute: AuthenticatedTradeRoute,
   AuthenticatedAddPhotosSlugRoute: AuthenticatedAddPhotosSlugRoute,
   AuthenticatedCarSlugRoute: AuthenticatedCarSlugRoute,

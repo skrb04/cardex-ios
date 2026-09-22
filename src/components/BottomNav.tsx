@@ -14,24 +14,29 @@ const items = [
 
 export function BottomNav() {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-3 pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
-      <ul className="mx-auto flex max-w-lg items-stretch overflow-hidden rounded-lg border border-border bg-surface/85">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl">
+      <ul className="mx-auto flex max-w-lg items-stretch justify-around">
         {items.map(({ to, label, icon: Icon }) => (
-          <li key={to} className="flex-1">
+          <li key={to}>
             <Link
               to={to}
               preload="intent"
-              className="relative flex min-h-14 flex-col items-center justify-center gap-1 font-data text-[0.58rem] font-bold uppercase text-muted-foreground transition-colors duration-200 before:absolute before:inset-x-4 before:top-0 before:h-0.5 before:bg-transparent before:transition-all before:duration-200 active:scale-[0.97]"
-              activeProps={{
-                className: "text-primary before:bg-primary before:shadow-[0_0_10px_var(--primary)]",
-              }}
+              className="group flex flex-col items-center gap-1.5 active:scale-[0.97]"
+              activeProps={{ className: "is-active" }}
             >
-              {Icon ? (
-                <Icon className="size-5" aria-hidden="true" />
-              ) : (
-                <ClanCrest alt="" className="size-5 object-contain" />
-              )}
-              {label}
+              <span className="flex size-[38px] items-center justify-center rounded-xl border border-border bg-surface/80 transition-colors duration-200 group-[.is-active]:border-primary group-[.is-active]:bg-primary/15 group-[.is-active]:shadow-[0_0_10px_-1px_var(--primary)]">
+                {Icon ? (
+                  <Icon
+                    className="size-4 text-muted-foreground group-[.is-active]:text-primary"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <ClanCrest alt="" className="size-4 object-contain" />
+                )}
+              </span>
+              <span className="font-data text-[0.58rem] font-bold uppercase text-muted-foreground group-[.is-active]:text-primary">
+                {label}
+              </span>
             </Link>
           </li>
         ))}

@@ -6,6 +6,7 @@ import {
   ChevronUp,
   Crown,
   MessageSquare,
+  Settings,
   Shield,
   Trophy,
   UserPlus,
@@ -108,10 +109,8 @@ function FeedPage() {
     <main className="px-4 pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-data text-[0.6rem] font-bold uppercase text-accent">
-            {tab === "friends" ? "Circle // Live" : "Clan // Live"}
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold uppercase">Home</h1>
+          <div className="h-[0.6rem]" aria-hidden="true" />
+          <h1 className="mt-1 font-display text-3xl font-bold uppercase">Dashboard</h1>
         </div>
         <div className="mt-1 flex shrink-0 gap-2">
           <Button
@@ -120,11 +119,18 @@ function FeedPage() {
             size="icon"
             onClick={() => setShowFriends(true)}
             aria-label="Open friends"
-            className="size-11 bg-surface/80 text-foreground active:scale-[0.97]"
+            className="size-11 rounded-full bg-surface/80 text-foreground active:scale-[0.97]"
           >
             <Users className="size-5" aria-hidden="true" />
           </Button>
           <NotificationBell />
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            className="flex size-11 items-center justify-center rounded-full border border-primary bg-surface/80 text-foreground transition-colors duration-200 active:scale-[0.97]"
+          >
+            <Settings className="size-5" aria-hidden="true" />
+          </Link>
         </div>
       </div>
       <p className="mt-1 font-data text-[0.7rem] text-muted-foreground">
