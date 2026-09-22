@@ -49,6 +49,27 @@ export const Route = createFileRoute("/_authenticated/feed")({
   component: FeedPage,
 });
 
+const RANK_MEDAL_COLORS = ["var(--rarity-legendary)", "#C7CBD1", "#CD7F32"];
+
+/** Gold/silver/bronze trophy for the top 3 leaderboard spots, plain rank number after that. */
+function RankBadge({ index }: { index: number }) {
+  if (index > 2) {
+    return (
+      <span className="w-5 shrink-0 text-center font-display text-lg font-bold text-primary">
+        {index + 1}
+      </span>
+    );
+  }
+  const color = RANK_MEDAL_COLORS[index];
+  return (
+    <Trophy
+      className="size-5 shrink-0"
+      style={{ color, filter: `drop-shadow(0 0 4px ${color})` }}
+      aria-hidden="true"
+    />
+  );
+}
+
 function FeedPage() {
   const { tab = "friends" } = Route.useSearch();
   // The viewer's own day + time zone drive the daily pick, and the value flips
@@ -249,7 +270,7 @@ function FeedPage() {
               {(showAllSpotters ? (data?.spotters ?? []) : (data?.spotters ?? []).slice(0, 3)).map(
                 (spotter, index) => (
                   <li key={spotter.id} className="tech-panel flex items-center gap-3 px-4 py-3">
-                    <span className="font-display text-lg font-bold text-primary">{index + 1}</span>
+                    <RankBadge index={index} />
                     <div className="min-w-0 flex-1">
                       {spotter.isMe ? (
                         <p className="truncate font-display text-sm font-bold uppercase">
@@ -402,7 +423,7 @@ function FeedPage() {
               <ul className="mt-2 space-y-2">
                 {visibleCatchers.map((catcher, index) => (
                   <li key={catcher.id} className="tech-panel flex items-center gap-3 px-4 py-3">
-                    <span className="font-display text-lg font-bold text-primary">{index + 1}</span>
+                    <RankBadge index={index} />
                     <div className="min-w-0 flex-1">
                       {catcher.isMe ? (
                         <p className="truncate font-display text-sm font-bold uppercase">
