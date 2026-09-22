@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, Copy, Pencil, Trophy } from "lucide-react";
+import { ArrowLeft, Check, Copy, Pencil, Trophy } from "lucide-react";
 
 import { getSpotterProfile } from "@/lib/profile.functions";
 import { requireUserId } from "@/lib/authUser";
@@ -95,18 +95,20 @@ function ProfilePage() {
 
   return (
     <main className="px-4 pt-7 pb-28">
-      <p className="font-data text-[0.6rem] font-bold uppercase text-accent">
-        Spotter network // Online
-      </p>
-      <h1 className="mt-1 font-display text-3xl font-bold uppercase">Profile</h1>
+      <Link
+        to="/feed"
+        className="inline-flex items-center gap-1.5 font-data text-xs font-bold uppercase tracking-widest text-accent"
+      >
+        <ArrowLeft className="size-3.5" aria-hidden="true" /> Home
+      </Link>
 
       {me.isLoading ? (
-        <div className="tech-panel mt-6 h-40 animate-pulse" />
+        <div className="tech-panel mt-5 h-40 animate-pulse" />
       ) : !profile ? (
-        <p className="mt-6 text-sm text-muted-foreground">Couldn't load your profile.</p>
+        <p className="mt-5 text-sm text-muted-foreground">Couldn't load your profile.</p>
       ) : (
         <>
-          <section className="tech-panel mt-6 flex items-start justify-between gap-3 p-5">
+          <section className="tech-panel mt-5 flex items-start justify-between gap-3 p-5 shadow-[0_0_20px_-6px_var(--primary)]">
             <div className="min-w-0">
               {editing ? (
                 <div className="flex items-center gap-2">
@@ -114,7 +116,7 @@ function ProfilePage() {
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     autoFocus
-                    className="min-w-0 flex-1 rounded-md border border-primary bg-background px-2.5 py-1.5 font-display text-2xl font-bold uppercase outline-none"
+                    className="min-w-0 flex-1 rounded-md border border-primary bg-background px-2.5 py-1.5 font-bebas text-3xl uppercase outline-none"
                   />
                   <button
                     type="button"
@@ -128,9 +130,9 @@ function ProfilePage() {
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <h2 className="truncate font-display text-4xl font-bold uppercase leading-none">
+                  <h1 className="truncate font-bebas text-5xl uppercase leading-none">
                     {profile.displayName}
-                  </h2>
+                  </h1>
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
@@ -145,7 +147,7 @@ function ProfilePage() {
                 type="button"
                 onClick={() => void copyCode()}
                 disabled={!profile.friendCode}
-                className="mt-3 flex items-center gap-2 font-data text-lg font-bold text-accent"
+                className="mt-3 flex items-center gap-2 font-data text-2xl font-bold text-accent drop-shadow-[0_0_8px_var(--accent)]"
               >
                 {profile.friendCode ?? "········"}
                 {copied ? (
@@ -155,13 +157,13 @@ function ProfilePage() {
                 )}
               </button>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-2">
-              <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 flex-col items-end gap-2.5">
+              <div className="flex items-center gap-2">
                 <Trophy
-                  className="size-7 text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]"
+                  className="size-8 text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]"
                   aria-hidden="true"
                 />
-                <span className="font-display text-4xl font-bold text-rarity-legendary">
+                <span className="font-bebas text-4xl leading-none text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]">
                   {profile.trophies}
                 </span>
               </div>
@@ -188,7 +190,7 @@ function ProfilePage() {
                 <p className="font-data text-[0.58rem] font-bold uppercase text-muted-foreground">
                   Best car
                 </p>
-                <p className="truncate font-display text-xl font-bold uppercase leading-none">
+                <p className="truncate font-bebas text-2xl uppercase leading-none">
                   {profile.bestCar.year} {profile.bestCar.make} {profile.bestCar.model}
                 </p>
               </div>

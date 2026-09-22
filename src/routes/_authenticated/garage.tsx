@@ -151,16 +151,16 @@ function GaragePage() {
                   className={cn("w-1 shrink-0", rarityDot[spot.car.rarity])}
                   aria-hidden="true"
                 />
-                <div className="relative size-[60px] shrink-0 overflow-hidden border-r border-border bg-background">
+                <div className="relative w-[60px] shrink-0 self-stretch overflow-hidden border-r border-border bg-background">
                   {spot.photoUrl ? (
                     <img
                       src={spot.photoUrl}
                       alt={`Your photo of a ${carLabel(spot.car)}`}
-                      className="size-full object-cover"
+                      className="absolute inset-0 size-full object-cover"
                       loading="lazy"
                     />
                   ) : (
-                    <div className="flex size-full items-center justify-center text-[0.5rem] text-muted-foreground">
+                    <div className="absolute inset-0 flex items-center justify-center text-[0.5rem] text-muted-foreground">
                       No photo
                     </div>
                   )}
