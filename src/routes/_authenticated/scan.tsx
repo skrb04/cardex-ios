@@ -41,8 +41,10 @@ import { useRegistryModels } from "@/hooks/useRegistryModels";
 import { fileToDataUrl } from "@/lib/photo";
 import { photoFilename, savePhotosToDevice } from "@/lib/savePhoto";
 import { identifyCar } from "@/lib/identify.functions";
+import { formatResetDate } from "@/lib/scanUsage";
 import { MAX_PHOTOS_PER_SAVE, saveSpot } from "@/lib/spots.functions";
 import { cn } from "@/lib/utils";
+import { useScanUsage } from "@/hooks/useScanUsage";
 
 export const Route = createFileRoute("/_authenticated/scan")({
   head: () => ({
@@ -156,6 +158,8 @@ function ScanPage() {
         photoDataUrls: shots.slice(0, 3),
       });
       setConfidence(identified.confidence);
+      // A scan was just spent server-side, win or lose — refresh the counter.
+      void queryClient.invalidateQueries({ queryKey: ["scan-usage"] });
 
       if (identified.screenPhoto) {
         // Photo of a screen or a printed picture — not a real catch.
@@ -487,6 +491,7 @@ function CaptureView({
 }) {
   const activeShot = shots[activeIndex];
   const takenCount = shots.length;
+  const { data: usage } = useScanUsage();
 
   return (
     <main className="fixed inset-x-0 top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 overflow-hidden bg-background pt-[env(safe-area-inset-top)]">
@@ -544,6 +549,20 @@ function CaptureView({
             className="pointer-events-none absolute bottom-[13.75rem] right-[1.625rem] size-[1.625rem] border-r-2 border-b-2 border-accent drop-shadow-[0_0_5px_var(--accent)]"
             aria-hidden="true"
           />
+
+          {usage && (
+            <div className="absolute top-[1.75rem] inset-x-0 flex justify-center">
+              <div className="tech-panel flex items-center gap-2 border-accent/40 bg-background/70 px-3 py-1.5">
+                <span className="font-data text-[0.625rem] font-bold tracking-[0.08em] text-accent uppercase">
+                  {usage.remaining}/{usage.limit} scans
+                </span>
+                <span className="text-muted-foreground/40">·</span>
+                <span className="font-data text-[0.55rem] tracking-[0.04em] text-muted-foreground uppercase">
+                  Resets {formatResetDate(usage.resetsAt)}
+                </span>
+              </div>
+            </div>
+          )}
 
           <div className="mt-[9.5rem] flex flex-col gap-2 px-10 text-center">
             <p className="font-data text-[0.625rem] font-bold tracking-[0.2em] text-primary uppercase">

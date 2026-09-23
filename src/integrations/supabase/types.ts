@@ -579,6 +579,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      scan_usage: {
+        Row: {
+          count: number;
+          period: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          count?: number;
+          period: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          count?: number;
+          period?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       spot_photos: {
         Row: {
           angle: string | null;
@@ -877,6 +898,14 @@ export type Database = {
         Returns: boolean;
       };
       in_same_clan: { Args: { _a: string; _b: string }; Returns: boolean };
+      increment_scan_usage: {
+        Args: { _limit: number };
+        Returns: {
+          allowed: boolean;
+          remaining: number;
+          used: number;
+        }[];
+      };
       is_chat_blocked: {
         Args: { _clan_id: string; _user_id: string };
         Returns: boolean;
