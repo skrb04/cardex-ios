@@ -8,6 +8,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  HelpCircle,
   LogOut,
   Share2,
   Trash2,
@@ -19,6 +20,7 @@ import {
 import { listCarSubmissions } from "@/lib/autodex.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useOnboardingTour } from "@/components/OnboardingTour";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
@@ -51,6 +53,7 @@ type FriendRow = {
 function SettingsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { start: startTour } = useOnboardingTour();
 
   const account = useQuery({
     queryKey: ["account"],
@@ -165,6 +168,22 @@ function SettingsPage() {
       </section>
 
       <AutodexReviewLink />
+
+      <button
+        type="button"
+        onClick={startTour}
+        className="tech-panel mt-6 flex w-full items-center gap-3 p-4 text-left"
+      >
+        <HelpCircle className="size-4 text-accent" aria-hidden="true" />
+        <span>
+          <span className="block font-display text-sm font-bold uppercase tracking-[0.14em]">
+            How it works
+          </span>
+          <span className="block font-data text-[0.6rem] uppercase text-muted-foreground">
+            Replay the quick tutorial
+          </span>
+        </span>
+      </button>
 
       <button
         type="button"

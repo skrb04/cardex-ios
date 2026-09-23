@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
+import { OnboardingTourProvider } from "@/components/OnboardingTour";
 import { PageTransition } from "@/components/PageTransition";
 import { PullToRefresh } from "@/components/PullToRefresh";
 
@@ -52,22 +53,24 @@ function AuthenticatedLayout() {
   }, [fullScreen]);
 
   return (
-    <div
-      className={cn(
-        "screen-noise tech-grid mx-auto w-full max-w-lg",
-        fullScreen ? "h-[100dvh] overflow-hidden" : "min-h-screen pb-24",
-      )}
-    >
-      {fullScreen ? (
-        <Outlet />
-      ) : (
-        <PullToRefresh onRefresh={refresh}>
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
-        </PullToRefresh>
-      )}
-      <BottomNav />
-    </div>
+    <OnboardingTourProvider>
+      <div
+        className={cn(
+          "screen-noise tech-grid mx-auto w-full max-w-lg",
+          fullScreen ? "h-[100dvh] overflow-hidden" : "min-h-screen pb-24",
+        )}
+      >
+        {fullScreen ? (
+          <Outlet />
+        ) : (
+          <PullToRefresh onRefresh={refresh}>
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
+          </PullToRefresh>
+        )}
+        <BottomNav />
+      </div>
+    </OnboardingTourProvider>
   );
 }
