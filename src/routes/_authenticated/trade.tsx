@@ -155,7 +155,7 @@ function TradePage() {
         ...(note.trim() ? { message: note.trim() } : {}),
       }),
     onSuccess: () => {
-      toast.success(`Offer sent to ${activeFriend?.name ?? "your friend"}`, { duration: 2500 });
+      toast.success(`Offer sent to ${activeFriend?.name ?? "your friend"}`);
       setWantIds([]);
       setGiveIds([]);
       setNote("");
@@ -169,9 +169,6 @@ function TradePage() {
     onSuccess: (result) => {
       toast.success(
         result.outcome === "accepted" ? "Trade complete — cards swapped" : "Offer declined",
-        {
-          duration: 2500,
-        },
       );
       refresh();
     },
@@ -181,7 +178,7 @@ function TradePage() {
   const cancelMutation = useMutation({
     mutationFn: (offerId: string) => cancelTradeOffer({ offerId }),
     onSuccess: () => {
-      toast.success("Offer withdrawn", { duration: 2000 });
+      toast.success("Offer withdrawn");
       refresh();
     },
     onError: (error) => toast.error(errorText(error)),

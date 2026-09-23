@@ -63,7 +63,7 @@ function CarDetail() {
     mutationFn: (spotId: string) => deleteSpot({ spotId }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["spots"] });
-      toast.success("Card removed from your garage", { duration: 2000 });
+      toast.success("Card removed from your garage");
       navigate({ to: "/garage" });
     },
     onError: () => toast.error("Could not remove that card"),

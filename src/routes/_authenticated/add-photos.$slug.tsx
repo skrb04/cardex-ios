@@ -103,7 +103,6 @@ function AddPhotosPage() {
         result.added === 1
           ? "Photo added to this card"
           : `${result.added} photos added to this card`,
-        { duration: 2000 },
       );
       navigate({ to: "/car/$slug", params: { slug } });
     },
@@ -119,7 +118,7 @@ function AddPhotosPage() {
         queryClient.invalidateQueries({ queryKey: ["feed"] }),
         queryClient.invalidateQueries({ queryKey: ["clan-daily"] }),
       ]);
-      toast.success("Photo replaced", { duration: 2000 });
+      toast.success("Photo replaced");
       setReplaceTarget(null);
       navigate({ to: "/car/$slug", params: { slug } });
     },

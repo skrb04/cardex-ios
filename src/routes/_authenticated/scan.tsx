@@ -180,9 +180,8 @@ function ScanPage() {
       if (identified.noVehicle) {
         // Not a car at all — refuse the scan, nothing saved.
         resetScanState();
-        toast.error("Car not detected", {
-          description:
-            "That photo doesn't show a car. Point the camera at a vehicle and try again.",
+        toast.error("Not a car", {
+          description: "Make sure to scan a car.",
         });
         return;
       }
