@@ -1,32 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowLeftRight,
-  CarFront,
-  Check,
-  ChevronRight,
-  Copy,
-  Gauge,
-  Shield,
-  Sparkles,
-  Trophy,
-  Users,
-  X,
-} from "lucide-react";
+import { ArrowLeftRight, Check, Copy, Trophy, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
-import { ClanCrest } from "@/components/ClanCrest";
 import { Button } from "@/components/ui/button";
-import { CLANS_ENABLED } from "@/lib/featureFlags";
 import { getSpotterProfile } from "@/lib/profile.functions";
 
 /**
- * Pop-up profile card for any other spotter. Fills almost the whole screen
- * (just the bottom nav is left peeking through) and scrolls when needed.
- * Layout mirrors a Clash Royale player profile: name/tag at the top, then
- * points, then clan, then a "Best car" bubble and a trade button.
+ * Pop-up profile card for any other spotter. Mirrors the layout of the
+ * viewer's own Profile page exactly (same foil card, same "Best car" hero)
+ * so a friend's card looks like the same card, just presented as a sheet —
+ * plus a trade button and friend actions underneath, which only make sense
+ * for someone else's profile.
  */
 export function SpotterProfileSheet({
   userId,
@@ -64,10 +51,27 @@ export function SpotterProfileSheet({
   const bottomOffset = "calc(5rem + env(safe-area-inset-bottom))";
 
   useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Plain `overflow: hidden` on body doesn't reliably block touch-drag
+    // scrolling in a WKWebView — pin it in place instead, and restore the
+    // scroll position on close.
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const original = {
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = originalOverflow;
+      body.style.position = original.position;
+      body.style.top = original.top;
+      body.style.width = original.width;
+      body.style.overflow = original.overflow;
+      window.scrollTo(0, scrollY);
     };
   }, []);
 
@@ -84,191 +88,125 @@ export function SpotterProfileSheet({
         className="tech-panel flex h-full w-full max-w-lg flex-col overflow-hidden rounded-t-2xl"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="relative shrink-0 overflow-hidden border-b border-border bg-surface/70 px-5 pb-5 pt-6">
-          <div
-            className="pointer-events-none absolute inset-0 tech-grid opacity-40"
-            aria-hidden="true"
-          />
+        <div className="flex shrink-0 justify-end px-4 pt-4">
           <Button
             type="button"
             variant="outline"
             size="icon"
             onClick={onClose}
-            className="absolute right-4 top-6 z-10 size-9 bg-background/80 text-muted-foreground"
+            className="size-9 bg-background/80 text-muted-foreground"
             aria-label="Close"
           >
             <X aria-hidden="true" />
           </Button>
-
-          <div className="relative flex flex-col items-center pr-0 text-center">
-            <div className="relative flex size-24 items-center justify-center">
-              <ClanCrest
-                alt="ApexGarage clan crest"
-                className="size-24 object-contain drop-shadow-[0_0_18px_var(--primary)]"
-              />
-              <Sparkles className="absolute right-0 top-2 size-5 text-primary" aria-hidden="true" />
-            </div>
-            <h2 className="mt-1 max-w-full truncate font-display text-3xl font-bold uppercase leading-none text-foreground">
-              {name}
-            </h2>
-            <p className="mt-2 text-xs italic text-primary">
-              Fueled by octane and questionable decisions.
-            </p>
-            {isLoading ? (
-              <div className="mt-2 h-4 w-28 animate-pulse rounded bg-muted" />
-            ) : (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  const code = profile?.friendCode;
-                  if (code) void copyCode(code);
-                }}
-                disabled={!profile?.friendCode}
-                className="mt-1.5 h-7 gap-1.5 px-2 font-data text-[0.65rem] font-bold uppercase text-muted-foreground"
-                aria-label="Copy friend code"
-              >
-                #{profile?.friendCode ?? "—"}
-                {copied ? (
-                  <Check className="text-primary" aria-hidden="true" />
-                ) : (
-                  <Copy aria-hidden="true" />
-                )}
-              </Button>
-            )}
-          </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-0 pt-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-0 pt-2">
           {isLoading ? (
             <div className="space-y-3">
-              <div className="tech-panel h-24 animate-pulse" />
-              <div className="tech-panel h-16 animate-pulse" />
-              <div className="tech-panel h-28 animate-pulse" />
+              <div className="tech-panel h-40 animate-pulse" />
+              <div className="tech-panel h-64 animate-pulse" />
             </div>
           ) : !profile ? (
             <p className="text-sm text-muted-foreground">Couldn't load that spotter's profile.</p>
           ) : (
             <>
-              <div className="grid grid-cols-2 divide-x divide-border border-y border-border bg-background/60 py-3">
-                <div className="flex items-center justify-center gap-2 px-3">
-                  <Trophy className="size-6 text-primary" aria-hidden="true" />
-                  <div>
-                    <p className="font-data text-xl font-bold leading-none text-primary">
-                      {profile.points.toLocaleString()}
-                    </p>
-                    <p className="mt-1 font-data text-[0.5rem] uppercase text-muted-foreground">
-                      Total points
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center justify-center gap-2 px-3">
-                  <Gauge className="size-6 text-accent" aria-hidden="true" />
-                  <div>
-                    <p className="font-data text-xl font-bold leading-none text-accent">
-                      {profile.carsCaught ?? 0}
-                    </p>
-                    <p className="mt-1 font-data text-[0.5rem] uppercase text-muted-foreground">
-                      Cars caught
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <section className="tech-panel foil relative p-7 shadow-[0_0_28px_-6px_var(--primary)]">
+                <span className="foil-sheen" aria-hidden="true" />
+                <div
+                  className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full blur-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(circle, color-mix(in oklab, var(--accent) 35%, transparent), transparent 70%)",
+                  }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="pointer-events-none absolute -bottom-14 -left-10 size-40 rounded-full blur-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(circle, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%)",
+                  }}
+                  aria-hidden="true"
+                />
 
-              {CLANS_ENABLED ? (
-                <div className="mt-3 flex items-center justify-between gap-3 border-b border-border bg-surface/60 px-3 py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center border border-accent/40 bg-accent/10 shadow-[0_0_18px_-8px_var(--accent)]">
-                      <Shield className="size-6 text-accent" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-data text-[0.55rem] font-bold uppercase text-muted-foreground">
-                        Clan
-                      </p>
-                      <p className="truncate font-display text-lg font-bold uppercase leading-tight text-foreground">
-                        {profile.clanName ?? "No clan yet"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <Users className="size-4" aria-hidden="true" />
-                    <span className="font-data text-[0.55rem] uppercase">Crew</span>
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="mt-5">
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="flex items-center gap-1.5 font-data text-[0.6rem] font-bold uppercase text-accent">
-                    <Sparkles className="size-3.5" aria-hidden="true" />
-                    Best car
-                  </p>
-                  <p className="font-data text-[0.5rem] uppercase text-muted-foreground">
-                    Garage crown
-                  </p>
-                </div>
-                {profile.bestCar ? (
-                  <Link
-                    to="/spot/$spotId"
-                    params={{ spotId: profile.bestCar.spotId ?? "" }}
-                    onClick={onClose}
-                    className="tech-panel group block overflow-hidden border-primary/30 transition-colors hover:border-primary/70"
-                  >
-                    <div className="relative aspect-[16/8] overflow-hidden bg-muted">
-                      {profile.bestCar.photoUrl ? (
-                        <img
-                          src={profile.bestCar.photoUrl}
-                          alt={`${profile.bestCar.make ?? ""} ${profile.bestCar.model ?? ""}`}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                        />
+                <div className="relative flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <h2 className="truncate font-bebas text-6xl uppercase leading-none">{name}</h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const code = profile.friendCode;
+                        if (code) void copyCode(code);
+                      }}
+                      disabled={!profile.friendCode}
+                      className="mt-4 flex items-center gap-2 font-data text-2xl font-bold text-accent drop-shadow-[0_0_8px_var(--accent)]"
+                    >
+                      {profile.friendCode ?? "········"}
+                      {copied ? (
+                        <Check className="size-4 text-accent" aria-hidden="true" />
                       ) : (
-                        <div className="flex h-full items-center justify-center">
-                          <CarFront className="size-14 text-muted-foreground" aria-hidden="true" />
-                        </div>
+                        <Copy className="size-4 text-muted-foreground" aria-hidden="true" />
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/10 to-transparent" />
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-                        <div className="min-w-0">
-                          <p className="font-data text-[0.6rem] font-bold uppercase text-primary">
-                            {profile.bestCar.year || "Year unknown"} · {profile.bestCar.rarity}
-                          </p>
-                          <p className="truncate font-display text-2xl font-bold uppercase leading-tight text-foreground">
-                            {[profile.bestCar.make, profile.bestCar.model]
-                              .filter(Boolean)
-                              .join(" ") || "Mystery car"}
-                          </p>
-                        </div>
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/50 bg-background/80 text-primary">
-                          <ChevronRight className="size-5" aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 divide-x divide-border border-t border-border bg-background/70 py-3 text-center">
-                      <CarStat
-                        label="Horsepower"
-                        value={profile.bestCar.hp ? `${profile.bestCar.hp} hp` : "—"}
-                      />
-                      <CarStat
-                        label="0–60"
-                        value={
-                          profile.bestCar.zeroToSixty ? `${profile.bestCar.zeroToSixty}s` : "—"
-                        }
-                      />
-                      <CarStat
-                        label="Top speed"
-                        value={profile.bestCar.topSpeed ? `${profile.bestCar.topSpeed} mph` : "—"}
-                      />
-                    </div>
-                  </Link>
-                ) : (
-                  <div className="tech-panel flex min-h-36 flex-col items-center justify-center gap-2 border-dashed p-5 text-center">
-                    <CarFront className="size-9 text-muted-foreground" aria-hidden="true" />
-                    <p className="font-display text-lg font-bold uppercase">Garage empty</p>
-                    <p className="text-xs text-muted-foreground">No cars caught yet.</p>
+                    </button>
                   </div>
-                )}
-              </div>
+
+                  <div className="h-24 w-px shrink-0 self-center bg-border" aria-hidden="true" />
+
+                  <div className="flex shrink-0 flex-col items-end gap-3">
+                    <div className="flex items-center gap-2">
+                      <Trophy
+                        className="size-9 text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]"
+                        aria-hidden="true"
+                      />
+                      <span className="font-bebas text-5xl leading-none text-rarity-legendary drop-shadow-[0_0_6px_var(--rarity-legendary)]">
+                        {profile.trophies}
+                      </span>
+                    </div>
+                    <span className="font-data text-base font-bold">
+                      {profile.points.toLocaleString()}{" "}
+                      <span className="text-muted-foreground">pts</span>
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              {profile.bestCar ? (
+                <Link
+                  to="/spot/$spotId"
+                  params={{ spotId: profile.bestCar.spotId ?? "" }}
+                  onClick={onClose}
+                  className="tech-panel mt-4 block overflow-hidden transition-colors hover:border-accent/60"
+                >
+                  <div className="relative h-64 w-full">
+                    {profile.bestCar.photoUrl ? (
+                      <img
+                        src={profile.bestCar.photoUrl}
+                        alt=""
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center bg-surface text-xs text-muted-foreground">
+                        No photo yet
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/10 to-transparent" />
+                    <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 font-data text-[0.6rem] font-bold uppercase tracking-wider text-foreground backdrop-blur-md">
+                      <Trophy className="size-3 text-rarity-legendary" aria-hidden="true" /> Best
+                      car
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 p-5">
+                      <p className="font-bebas text-4xl leading-none uppercase drop-shadow-lg">
+                        {profile.bestCar.year} {profile.bestCar.make} {profile.bestCar.model}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+              ) : (
+                <p className="tech-panel mt-4 p-4 text-xs text-muted-foreground">
+                  {name} hasn't caught a car yet.
+                </p>
+              )}
             </>
           )}
         </div>
@@ -287,14 +225,5 @@ export function SpotterProfileSheet({
       </section>
     </div>,
     document.body,
-  );
-}
-
-function CarStat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 px-2">
-      <p className="truncate font-data text-sm font-bold text-foreground">{value}</p>
-      <p className="mt-0.5 font-data text-[0.48rem] uppercase text-muted-foreground">{label}</p>
-    </div>
   );
 }
