@@ -582,19 +582,19 @@ export type Database = {
       scan_usage: {
         Row: {
           count: number;
-          period: string;
+          cycle_start: string;
           updated_at: string;
           user_id: string;
         };
         Insert: {
           count?: number;
-          period: string;
+          cycle_start?: string;
           updated_at?: string;
           user_id: string;
         };
         Update: {
           count?: number;
-          period?: string;
+          cycle_start?: string;
           updated_at?: string;
           user_id?: string;
         };
@@ -903,6 +903,7 @@ export type Database = {
         Returns: {
           allowed: boolean;
           remaining: number;
+          resets_at: string;
           used: number;
         }[];
       };

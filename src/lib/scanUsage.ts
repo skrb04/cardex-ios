@@ -9,18 +9,19 @@ export interface ScanUsage {
   used: number;
   limit: number;
   remaining: number;
-  /** Midnight UTC on the 1st of next month, when the count resets. */
+  /** Midnight UTC on the anniversary of the user's cycle start. */
   resetsAt: Date;
 }
 
-function currentPeriod(): string {
-  const now = new Date();
-  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+function addMonthsUTC(date: Date, months: number): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, date.getUTCDate()));
 }
 
-function nextResetDate(): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+/** Rolls `cycleStart` forward by whole months until its *next* boundary is in the future. */
+function currentCycleStart(cycleStart: Date, now: Date): Date {
+  let start = cycleStart;
+  while (addMonthsUTC(start, 1).getTime() <= now.getTime()) start = addMonthsUTC(start, 1);
+  return start;
 }
 
 export function formatResetDate(date: Date): string {
@@ -33,20 +34,31 @@ export function formatResetDate(date: Date): string {
   }).format(date);
 }
 
-/** Reads the caller's own scan count for the current month (RLS-scoped). */
+/**
+ * Reads the caller's own scan usage (RLS-scoped) and reports it against
+ * their *current* cycle. The stored row only rolls forward server-side on
+ * the next scan (see increment_scan_usage), so if a cycle boundary has
+ * already passed since the last scan, this recomputes it here for display
+ * rather than showing a stale count or a reset date in the past.
+ */
 export async function getScanUsage(): Promise<ScanUsage> {
   const { data, error } = await supabase
     .from("scan_usage")
-    .select("count")
-    .eq("period", currentPeriod())
+    .select("cycle_start, count")
     .maybeSingle();
   if (error) throw new Error(error.message);
 
-  const used = data?.count ?? 0;
+  const now = new Date();
+  // No row yet means no scan has ever been taken — the cycle effectively
+  // starts today, once they take their first one.
+  const storedCycleStart = data ? new Date(`${data.cycle_start}T00:00:00Z`) : now;
+  const activeCycleStart = currentCycleStart(storedCycleStart, now);
+  const used = data && activeCycleStart.getTime() === storedCycleStart.getTime() ? data.count : 0;
+
   return {
     used,
     limit: MONTHLY_SCAN_LIMIT,
     remaining: Math.max(MONTHLY_SCAN_LIMIT - used, 0),
-    resetsAt: nextResetDate(),
+    resetsAt: addMonthsUTC(activeCycleStart, 1),
   };
 }
