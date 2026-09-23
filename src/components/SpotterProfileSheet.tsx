@@ -51,26 +51,33 @@ export function SpotterProfileSheet({
   const bottomOffset = "calc(5rem + env(safe-area-inset-bottom))";
 
   useEffect(() => {
-    // Plain `overflow: hidden` on body doesn't reliably block touch-drag
-    // scrolling in a WKWebView — pin it in place instead, and restore the
-    // scroll position on close.
+    // Plain `overflow: hidden` on body alone doesn't reliably block
+    // touch-drag scrolling in this app's WKWebView — html can still scroll
+    // even with body pinned. Lock both, the same way the scan camera view
+    // does (see _authenticated/route.tsx), and restore on close.
     const scrollY = window.scrollY;
-    const body = document.body;
+    const { body, documentElement: html } = document;
     const original = {
-      position: body.style.position,
-      top: body.style.top,
-      width: body.style.width,
-      overflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      bodyOverscroll: body.style.overscrollBehavior,
+      htmlOverflow: html.style.overflow,
     };
     body.style.position = "fixed";
     body.style.top = `-${scrollY}px`;
     body.style.width = "100%";
     body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    html.style.overflow = "hidden";
     return () => {
-      body.style.position = original.position;
-      body.style.top = original.top;
-      body.style.width = original.width;
-      body.style.overflow = original.overflow;
+      body.style.position = original.bodyPosition;
+      body.style.top = original.bodyTop;
+      body.style.width = original.bodyWidth;
+      body.style.overflow = original.bodyOverflow;
+      body.style.overscrollBehavior = original.bodyOverscroll;
+      html.style.overflow = original.htmlOverflow;
       window.scrollTo(0, scrollY);
     };
   }, []);
