@@ -12,13 +12,13 @@ import {
 export const Route = createFileRoute("/_authenticated/autodex-review")({
   head: () => ({
     meta: [
-      { title: "AutoDex review — Cardex" },
+      { title: "AutoDex review — ApexGarage" },
       {
         name: "description",
         content:
-          "Approve or reject researched vehicle records before they join the Cardex AutoDex reference library.",
+          "Approve or reject researched vehicle records before they join the ApexGarage AutoDex reference library.",
       },
-      { property: "og:title", content: "AutoDex review — Cardex" },
+      { property: "og:title", content: "AutoDex review — ApexGarage" },
       {
         property: "og:description",
         content: "Review researched vehicle records before they join the AutoDex.",

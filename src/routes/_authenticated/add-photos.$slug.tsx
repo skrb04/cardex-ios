@@ -17,13 +17,13 @@ import {
 export const Route = createFileRoute("/_authenticated/add-photos/$slug")({
   head: () => ({
     meta: [
-      { title: "Add Photos to a Card — Cardex" },
+      { title: "Add Photos to a Card — ApexGarage" },
       {
         name: "description",
         content:
           "Take more photos of a car you already caught, or pick them from your camera roll, and add them to the same card.",
       },
-      { property: "og:title", content: "Add Photos to a Card — Cardex" },
+      { property: "og:title", content: "Add Photos to a Card — ApexGarage" },
       {
         property: "og:description",
         content: "More shots of the same car, added straight to its existing card.",

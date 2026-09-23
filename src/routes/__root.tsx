@@ -76,7 +76,7 @@ function AppSplash() {
     <div className="app-splash" aria-hidden="true">
       <img src="/icons/icon-192.png" alt="" width={192} height={192} />
       <p className="font-display text-2xl font-bold uppercase italic">
-        Cardex<span className="text-primary">.</span>
+        ApexGarage<span className="text-primary">.</span>
       </p>
       <p className="font-data text-[0.62rem] font-bold uppercase text-muted-foreground">
         Booting collection

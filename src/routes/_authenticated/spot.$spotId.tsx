@@ -9,17 +9,17 @@ import { getSharedSpot } from "@/lib/spots.functions";
 export const Route = createFileRoute("/_authenticated/spot/$spotId")({
   head: () => ({
     meta: [
-      { title: "Friend's Car Card — Cardex" },
+      { title: "Friend's Car Card — ApexGarage" },
       {
         name: "description",
         content:
-          "View a friend's spotted car card in Cardex: rarity, stats, market value and photos.",
+          "View a friend's spotted car card in ApexGarage: rarity, stats, market value and photos.",
       },
-      { property: "og:title", content: "Friend's Car Card — Cardex" },
+      { property: "og:title", content: "Friend's Car Card — ApexGarage" },
       {
         property: "og:description",
         content:
-          "View a friend's spotted car card in Cardex: rarity, stats, market value and photos.",
+          "View a friend's spotted car card in ApexGarage: rarity, stats, market value and photos.",
       },
     ],
   }),

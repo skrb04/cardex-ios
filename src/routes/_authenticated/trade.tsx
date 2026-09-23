@@ -21,12 +21,12 @@ export const Route = createFileRoute("/_authenticated/trade")({
     typeof search["with"] === "string" && search["with"] ? { with: search["with"] as string } : {},
   head: () => ({
     meta: [
-      { title: "Trades — Cardex" },
+      { title: "Trades — ApexGarage" },
       {
         name: "description",
         content: "Offer one of your car cards for a friend's card and swap once they accept.",
       },
-      { property: "og:title", content: "Trades — Cardex" },
+      { property: "og:title", content: "Trades — ApexGarage" },
       {
         property: "og:description",
         content: "Send a friend a trade offer: pick the card you want and the card you'll give.",

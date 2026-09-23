@@ -33,13 +33,13 @@ export const Route = createFileRoute("/_authenticated/feed")({
     CLANS_ENABLED && search["tab"] === "clan" ? { tab: "clan" } : {},
   head: () => ({
     meta: [
-      { title: "Friends Feed — Cardex" },
+      { title: "Friends Feed — ApexGarage" },
       {
         name: "description",
         content:
           "See the cars your friends have caught, the daily Car of the Day pick, and where you sit on the points board.",
       },
-      { property: "og:title", content: "Friends Feed — Cardex" },
+      { property: "og:title", content: "Friends Feed — ApexGarage" },
       {
         property: "og:description",
         content: "Your friends' catches, the daily Car of the Day, and the points board.",

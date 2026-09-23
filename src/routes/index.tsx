@@ -9,13 +9,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Cardex — Catch Cars in the Wild" },
+      { title: "ApexGarage — Catch Cars in the Wild" },
       {
         name: "description",
         content:
           "Snap cars on the street, get them identified, and collect stat cards in a Pokedex-style garage. Common to Legendary.",
       },
-      { property: "og:title", content: "Cardex — Catch Cars in the Wild" },
+      { property: "og:title", content: "ApexGarage — Catch Cars in the Wild" },
       {
         property: "og:description",
         content:
@@ -46,7 +46,7 @@ function Landing() {
     return (
       <main className="screen-noise tech-grid mx-auto flex min-h-screen w-full max-w-lg items-center justify-center px-5">
         <p className="font-data text-[0.65rem] font-bold uppercase text-muted-foreground">
-          Loading Cardex…
+          Loading ApexGarage…
         </p>
       </main>
     );
@@ -57,8 +57,8 @@ function Landing() {
       <p className="font-data text-[0.65rem] font-bold uppercase text-accent">
         System online // Collection ready
       </p>
-      <h1 className="mt-4 font-display text-5xl leading-[0.95] font-bold uppercase italic">
-        Cardex<span className="text-primary">.</span>
+      <h1 className="mt-4 font-display text-[2.5rem] leading-[0.95] font-bold uppercase italic">
+        ApexGarage<span className="text-primary">.</span>
       </h1>
       <h2 className="mt-5 font-display text-3xl leading-none font-bold uppercase">
         Catch cars
@@ -66,8 +66,8 @@ function Landing() {
         in the wild.
       </h2>
       <p className="mt-4 border-l-2 border-primary pl-4 text-sm leading-relaxed text-muted-foreground">
-        Spot a car, snap it, and Cardex figures out what it is. Every catch becomes a collectible
-        stat card in your garage — and the rare stuff glows.
+        Spot a car, snap it, and ApexGarage figures out what it is. Every catch becomes a
+        collectible stat card in your garage — and the rare stuff glows.
       </p>
 
       <div className="mt-8 flex flex-col gap-3">

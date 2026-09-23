@@ -22,17 +22,17 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/car/$slug")({
   head: () => ({
     meta: [
-      { title: "Car Card — Cardex" },
+      { title: "Car Card — ApexGarage" },
       {
         name: "description",
         content:
-          "A collectible car card in your Cardex, with rarity, horsepower and spotting history.",
+          "A collectible car card in your ApexGarage, with rarity, horsepower and spotting history.",
       },
-      { property: "og:title", content: "Car Card — Cardex" },
+      { property: "og:title", content: "Car Card — ApexGarage" },
       {
         property: "og:description",
         content:
-          "A collectible car card in your Cardex, with rarity, horsepower and spotting history.",
+          "A collectible car card in your ApexGarage, with rarity, horsepower and spotting history.",
       },
     ],
   }),

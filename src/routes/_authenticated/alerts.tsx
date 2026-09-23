@@ -33,13 +33,13 @@ const IS_NATIVE = Capacitor.isNativePlatform();
 export const Route = createFileRoute("/_authenticated/alerts")({
   head: () => ({
     meta: [
-      { title: "Alerts — Cardex" },
+      { title: "Alerts — ApexGarage" },
       {
         name: "description",
         content:
           "Friend requests, trade offers and the daily Car of the Day pick, all in one place.",
       },
-      { property: "og:title", content: "Alerts — Cardex" },
+      { property: "og:title", content: "Alerts — ApexGarage" },
       {
         property: "og:description",
         content: "Friend requests, trade offers and the daily Car of the Day pick.",
@@ -123,7 +123,7 @@ function AlertsPage() {
     else if (result === "in-iframe")
       toast("Open the app in its own tab", {
         description:
-          "Pop-ups only work outside the preview window — add Cardex to your home screen for the best result.",
+          "Pop-ups only work outside the preview window — add ApexGarage to your home screen for the best result.",
       });
     else if (result === "unsupported")
       toast("Not supported here", {
@@ -158,7 +158,7 @@ function AlertsPage() {
                 Push notifications are off
               </span>
               <span className="mt-1 block font-data text-[0.65rem] text-muted-foreground">
-                Turn them on in iPhone Settings → Notifications → Cardex to get alerts when the
+                Turn them on in iPhone Settings → Notifications → ApexGarage to get alerts when the
                 app isn't open.
               </span>
             </span>

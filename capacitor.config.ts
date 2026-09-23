@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * Cardex native shell (Capacitor) — self-contained build.
+ * ApexGarage native shell (Capacitor) — self-contained build.
  *
  * Unlike the web app's shell (which points at the deployed lovable.app site),
  * this one bundles the built client SPA (`dist/`) straight into the app, so
@@ -19,7 +19,7 @@ const devServerUrl = process.env["CAP_SERVER_URL"];
 
 const config: CapacitorConfig = {
   appId: "app.lovable.cardex",
-  appName: "Cardex",
+  appName: "ApexGarage",
   webDir: "dist",
   ...(devServerUrl
     ? {

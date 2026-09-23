@@ -10,16 +10,16 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign in to Cardex" },
+      { title: "Sign in to ApexGarage" },
       {
         name: "description",
         content:
-          "Sign in or create a Cardex account to save the cars you spot and build your garage.",
+          "Sign in or create an ApexGarage account to save the cars you spot and build your garage.",
       },
-      { property: "og:title", content: "Sign in to Cardex" },
+      { property: "og:title", content: "Sign in to ApexGarage" },
       {
         property: "og:description",
-        content: "Sign in or create a Cardex account to save the cars you spot.",
+        content: "Sign in or create an ApexGarage account to save the cars you spot.",
       },
     ],
   }),
@@ -111,7 +111,7 @@ function AuthPage() {
   return (
     <main className="screen-noise tech-grid mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-12">
       <p className="font-data text-[0.65rem] font-bold uppercase text-accent">
-        Cardex // Secure access
+        ApexGarage // Secure access
       </p>
       <h1 className="mt-3 font-display text-4xl font-bold uppercase italic">
         {mode === "signin" ? "Welcome back" : "Start your garage"}

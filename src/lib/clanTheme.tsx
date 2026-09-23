@@ -12,7 +12,7 @@ export type ClanTheme = {
   crestKey?: string | null;
 };
 
-/** Default Cardex look: fuchsia primary + cyan accent. */
+/** Default ApexGarage look: fuchsia primary + cyan accent. */
 export const DEFAULT_CLAN_COLORS = { primary: "#ff2fbd", accent: "#5fd8f5" };
 
 export const CLAN_COLOR_PRESETS: { label: string; primary: string; accent: string }[] = [
@@ -92,7 +92,7 @@ const THEMED_VARS = [
   "--clan-primary-glow",
 ];
 
-/** Falls back to the built-in Cardex palette. */
+/** Falls back to the built-in ApexGarage palette. */
 function clearColors() {
   const root = document.documentElement;
   for (const name of THEMED_VARS) root.style.removeProperty(name);
@@ -148,8 +148,8 @@ async function applyIcons(primary: string, accent: string, crestKey: ClanTheme["
 
   const manifest = {
     id: "/",
-    name: "Cardex — Car Spotting Cards",
-    short_name: "Cardex",
+    name: "ApexGarage — Car Spotting Cards",
+    short_name: "ApexGarage",
     start_url: "/",
     scope: "/",
     display: "standalone",

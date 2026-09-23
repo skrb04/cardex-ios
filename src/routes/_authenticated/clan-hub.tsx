@@ -45,12 +45,13 @@ const ClanSettingsPanel = lazy(() =>
 export const Route = createFileRoute("/_authenticated/clan-hub")({
   head: () => ({
     meta: [
-      { title: "Clan Chat & Feed — Cardex" },
+      { title: "Clan Chat & Feed — ApexGarage" },
       {
         name: "description",
-        content: "Chat with your Cardex clan and watch every car the crew catches land in the log.",
+        content:
+          "Chat with your ApexGarage clan and watch every car the crew catches land in the log.",
       },
-      { property: "og:title", content: "Clan Chat & Feed — Cardex" },
+      { property: "og:title", content: "Clan Chat & Feed — ApexGarage" },
       {
         property: "og:description",
         content: "One live log for clan chat, fresh catches and the crew leaderboard.",

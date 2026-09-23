@@ -103,7 +103,7 @@ export function SpotterProfileSheet({
           <div className="relative flex flex-col items-center pr-0 text-center">
             <div className="relative flex size-24 items-center justify-center">
               <ClanCrest
-                alt="Cardex clan crest"
+                alt="ApexGarage clan crest"
                 className="size-24 object-contain drop-shadow-[0_0_18px_var(--primary)]"
               />
               <Sparkles className="absolute right-0 top-2 size-5 text-primary" aria-hidden="true" />

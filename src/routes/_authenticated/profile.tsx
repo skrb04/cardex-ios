@@ -11,12 +11,12 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "Your Profile — Cardex" },
+      { title: "Your Profile — ApexGarage" },
       {
         name: "description",
         content: "Your spotter card: name, friend code, Car of the Day trophies and best catch.",
       },
-      { property: "og:title", content: "Your Profile — Cardex" },
+      { property: "og:title", content: "Your Profile — ApexGarage" },
       {
         property: "og:description",
         content: "Your name, friend code, trophies and best car, at a glance.",

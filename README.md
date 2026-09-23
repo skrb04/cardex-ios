@@ -1,8 +1,8 @@
-# Cardex iOS
+# ApexGarage iOS
 
-A self-contained native iOS build of Cardex, split out from the [web app's
+A self-contained native iOS build of ApexGarage, split out from the [web app's
 repo](https://github.com/skrb04/auto-dex-go) so it can live and version independently. It
-shares Cardex's design and features but talks to its own dedicated Supabase project instead
+shares ApexGarage's design and features but talks to its own dedicated Supabase project instead
 of the web app's server.
 
 ## How this differs from the web app

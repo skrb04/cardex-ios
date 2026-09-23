@@ -23,12 +23,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Cardex" },
+      { title: "Settings — ApexGarage" },
       {
         name: "description",
-        content: "Manage your Cardex account, share your friend code, and add fellow car spotters.",
+        content:
+          "Manage your ApexGarage account, share your friend code, and add fellow car spotters.",
       },
-      { property: "og:title", content: "Settings — Cardex" },
+      { property: "og:title", content: "Settings — ApexGarage" },
       {
         property: "og:description",
         content: "Manage your account and swap friend codes with other car spotters.",
@@ -373,10 +374,10 @@ function FriendCodeSection({
   };
 
   const share = async () => {
-    const message = `Add me on Cardex — my friend code is ${code}. ${inviteUrl}`;
+    const message = `Add me on ApexGarage — my friend code is ${code}. ${inviteUrl}`;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: "Cardex friend code", text: message, url: inviteUrl });
+        await navigator.share({ title: "ApexGarage friend code", text: message, url: inviteUrl });
         return;
       } catch {
         // user dismissed the share sheet
@@ -411,7 +412,7 @@ function FriendCodeSection({
         {qr ? (
           <img
             src={qr}
-            alt="QR code holding your Cardex friend invite link"
+            alt="QR code holding your ApexGarage friend invite link"
             className="size-44 rounded-xl border border-border bg-white p-2"
           />
         ) : (

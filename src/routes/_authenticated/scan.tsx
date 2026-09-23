@@ -47,13 +47,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/scan")({
   head: () => ({
     meta: [
-      { title: "Scan a Car — Cardex" },
+      { title: "Scan a Car — ApexGarage" },
       {
         name: "description",
         content:
-          "Snap one photo of any part of a car — any angle works — and Cardex turns it into a collectible card.",
+          "Snap one photo of any part of a car — any angle works — and ApexGarage turns it into a collectible card.",
       },
-      { property: "og:title", content: "Scan a Car — Cardex" },
+      { property: "og:title", content: "Scan a Car — ApexGarage" },
       {
         property: "og:description",
         content: "One photo of any part of a car turns it into a collectible stat card.",

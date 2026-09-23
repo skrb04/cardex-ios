@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Cardex</string>
+        <string>ApexGarage</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -67,8 +67,8 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Cardex uses your camera to scan and identify cars you spot.</string>
+	<string>ApexGarage uses your camera to scan and identify cars you spot.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Cardex saves the photos you scan to your library when you choose to.</string>
+	<string>ApexGarage saves the photos you scan to your library when you choose to.</string>
 </dict>
 </plist>

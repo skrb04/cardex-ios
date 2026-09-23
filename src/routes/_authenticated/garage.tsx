@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/garage")({
   head: () => ({
     meta: [
-      { title: "Your Garage — Cardex" },
+      { title: "Your Garage — ApexGarage" },
       {
         name: "description",
         content:
-          "Every car you've caught, with rarity breakdowns for your ever-growing Cardex roster.",
+          "Every car you've caught, with rarity breakdowns for your ever-growing ApexGarage roster.",
       },
-      { property: "og:title", content: "Your Garage — Cardex" },
+      { property: "og:title", content: "Your Garage — ApexGarage" },
       {
         property: "og:description",
         content:
