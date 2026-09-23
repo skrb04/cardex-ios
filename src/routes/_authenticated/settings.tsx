@@ -120,13 +120,15 @@ function SettingsPage() {
     <div className="mx-auto max-w-lg px-4 pb-28 pt-7">
       <Link
         to="/feed"
-        className="inline-flex items-center gap-1.5 font-data text-xs font-bold uppercase tracking-widest text-muted-foreground"
+        className="inline-flex items-center gap-1.5 font-data text-[0.625rem] font-bold tracking-[0.08em] text-accent uppercase"
       >
-        <ArrowLeft className="size-3.5" aria-hidden="true" /> Home
+        <ArrowLeft className="size-3.5" strokeWidth={2.4} aria-hidden="true" /> Home
       </Link>
-      <header className="mt-4">
-        <h1 className="font-display text-3xl font-bold uppercase">Settings</h1>
-        <p className="mt-1 font-data text-[0.7rem] text-muted-foreground">
+      <header className="mt-[10px]">
+        <h1 className="font-bebas text-[2.25rem] leading-[0.95] tracking-[0.02em] uppercase">
+          Settings
+        </h1>
+        <p className="mt-1 font-data text-[0.59375rem] text-[#9C97B5]">
           Your account, your friend code, and the spotters you swap cards with.
         </p>
       </header>
@@ -145,7 +147,7 @@ function SettingsPage() {
         }}
       />
 
-      <section className="mt-6 space-y-4">
+      <section className="mt-[10px] space-y-[10px]">
         <FriendList
           title="Friend requests"
           rows={incoming}
@@ -172,14 +174,14 @@ function SettingsPage() {
       <button
         type="button"
         onClick={startTour}
-        className="tech-panel mt-6 flex w-full items-center gap-3 p-4 text-left"
+        className="tech-panel mt-[10px] flex w-full items-center gap-[11px] border-accent px-[14px] py-3 text-left"
       >
         <HelpCircle className="size-4 text-accent" aria-hidden="true" />
         <span>
-          <span className="block font-display text-sm font-bold uppercase tracking-[0.14em]">
+          <span className="block font-bebas text-base leading-none tracking-[0.02em] uppercase">
             How it works
           </span>
-          <span className="block font-data text-[0.6rem] uppercase text-muted-foreground">
+          <span className="mt-0.5 block font-data text-[0.5625rem] text-[#9C97B5]">
             Replay the quick tutorial
           </span>
         </span>
@@ -192,9 +194,9 @@ function SettingsPage() {
           queryClient.clear();
           await router.navigate({ to: "/auth", search: { mode: "signin" } });
         }}
-        className="tech-button mt-8 flex w-full items-center justify-center gap-2 border border-border py-3 text-[0.65rem] text-muted-foreground"
+        className="mt-[10px] flex w-full items-center justify-center gap-2 rounded-[8px] border border-[#2A2735] py-3 font-data text-[0.625rem] font-bold tracking-[0.08em] text-[#9C97B5] uppercase"
       >
-        <LogOut className="size-4" aria-hidden="true" />
+        <LogOut className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
         Sign out
       </button>
 
@@ -231,7 +233,7 @@ function DeleteAccountSection({ onDeleted }: { onDeleted: () => Promise<void> })
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-md py-3 font-data text-[0.65rem] uppercase tracking-[0.16em] text-destructive/80"
+        className="mt-[10px] flex w-full items-center justify-center gap-2 rounded-[8px] py-3 font-data text-[0.625rem] tracking-[0.14em] text-destructive/80 uppercase"
       >
         <Trash2 className="size-4" aria-hidden="true" />
         Delete account
@@ -240,12 +242,12 @@ function DeleteAccountSection({ onDeleted }: { onDeleted: () => Promise<void> })
   }
 
   return (
-    <section className="tech-panel mt-4 border-destructive/50 p-4">
-      <h2 className="flex items-center gap-2 font-data text-sm font-bold uppercase text-destructive">
+    <section className="tech-panel mt-[10px] border-destructive/50 px-[14px] py-3">
+      <h2 className="flex items-center gap-2 font-bebas text-lg leading-none tracking-[0.02em] text-destructive uppercase">
         <TriangleAlert className="size-4" aria-hidden="true" />
         Delete account?
       </h2>
-      <p className="mt-2 text-xs text-muted-foreground">
+      <p className="mt-2 font-data text-[0.625rem] text-[#9C97B5]">
         This permanently removes your garage, photos, friends, trades and clan membership. There is
         no undo. Type <span className="font-data font-bold text-destructive">DELETE</span> to
         confirm.
@@ -256,7 +258,7 @@ function DeleteAccountSection({ onDeleted }: { onDeleted: () => Promise<void> })
         placeholder="Type DELETE"
         autoCapitalize="characters"
         spellCheck={false}
-        className="mt-3 w-full rounded-md border border-destructive/50 bg-background px-3 py-2.5 font-data text-sm outline-none focus:border-destructive"
+        className="mt-3 w-full rounded-[8px] border border-destructive/50 bg-[#0B0B0E] px-3 py-2.5 font-data text-sm outline-none focus:border-destructive"
       />
       <div className="mt-3 flex gap-2">
         <button
@@ -265,7 +267,7 @@ function DeleteAccountSection({ onDeleted }: { onDeleted: () => Promise<void> })
             setConfirming(false);
             setPhrase("");
           }}
-          className="tech-button flex-1 border border-border py-3 text-[0.65rem] text-muted-foreground"
+          className="flex-1 rounded-[8px] border border-[#2A2735] py-3 font-data text-[0.625rem] text-[#9C97B5] uppercase"
         >
           Keep my account
         </button>
@@ -273,7 +275,7 @@ function DeleteAccountSection({ onDeleted }: { onDeleted: () => Promise<void> })
           type="button"
           disabled={phrase.trim() !== "DELETE" || del.isPending}
           onClick={() => del.mutate()}
-          className="tech-button flex flex-1 items-center justify-center gap-2 bg-destructive py-3 text-[0.65rem] text-destructive-foreground disabled:opacity-50"
+          className="flex flex-1 items-center justify-center gap-2 rounded-[8px] bg-destructive py-3 font-data text-[0.625rem] text-destructive-foreground uppercase disabled:opacity-50"
         >
           <Trash2 className="size-4" aria-hidden="true" />
           {del.isPending ? "Deleting…" : "Delete forever"}
@@ -322,26 +324,29 @@ function EmailSection({
   });
 
   return (
-    <section className="tech-panel mt-6 p-4">
+    <section className="tech-panel mt-[10px] px-[14px] py-3">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-2"
       >
-        <h2 className="font-data text-sm font-bold uppercase text-accent">01 // Account</h2>
+        <h2 className="font-data text-[0.65625rem] font-bold tracking-[0.1em] text-accent uppercase">
+          01 // Account
+        </h2>
         <ChevronDown
           className={cn(
-            "size-4 text-muted-foreground transition-transform duration-200",
+            "size-3.5 text-[#5F5A72] transition-transform duration-200",
             open && "rotate-180",
           )}
+          strokeWidth={2.4}
           aria-hidden="true"
         />
       </button>
       {open && (
         <div className="mt-3 space-y-3">
           <label className="block">
-            <span className="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="font-data text-[0.5625rem] tracking-[0.12em] text-[#7A7590] uppercase">
               Email
             </span>
             <input
@@ -350,17 +355,17 @@ function EmailSection({
               type="email"
               autoComplete="email"
               disabled={loading}
-              className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2.5 font-data text-sm outline-none focus:border-primary"
+              className="mt-1 w-full rounded-[8px] border border-[#2A2735] bg-[#0B0B0E] px-3 py-2.5 font-data text-sm outline-none focus:border-primary"
             />
           </label>
-          <p className="text-[0.65rem] text-muted-foreground">
+          <p className="font-data text-[0.5625rem] text-[#9C97B5]">
             Changing your email sends a confirmation link to the new address.
           </p>
           <button
             type="button"
             onClick={() => save.mutate()}
             disabled={save.isPending || loading}
-            className="tech-button w-full bg-primary py-3 text-[0.65rem] text-primary-foreground disabled:opacity-60"
+            className="tech-panel flex w-full items-center justify-center border-primary bg-primary py-3 font-bebas text-base tracking-[0.05em] text-primary-foreground uppercase disabled:opacity-60"
           >
             {save.isPending ? "Saving…" : "Save changes"}
           </button>
@@ -406,9 +411,11 @@ function FriendCodeSection({
   };
 
   return (
-    <section className="tech-panel mt-6 p-4">
-      <h2 className="font-data text-sm font-bold uppercase text-accent">02 // Friend signal</h2>
-      <p className="mt-1 text-xs text-muted-foreground">
+    <section className="tech-panel mt-[10px] p-[14px]">
+      <h2 className="font-data text-[0.65625rem] font-bold tracking-[0.1em] text-accent uppercase">
+        02 // Friend signal
+      </h2>
+      <p className="mt-1 font-data text-[0.59375rem] text-[#9C97B5]">
         Share this code or let them scan the square.
       </p>
 
@@ -416,26 +423,28 @@ function FriendCodeSection({
         type="button"
         onClick={copy}
         disabled={!code}
-        className="mt-3 flex w-full items-center justify-between gap-3 rounded-md border border-primary/40 bg-background px-4 py-3 text-left"
+        className="mt-[11px] flex w-full items-center justify-between gap-3 rounded-[8px] border border-primary/40 bg-[#0B0B0E] px-[14px] py-[11px] text-left"
       >
-        <span className="font-data text-xl font-bold text-primary">{code || "········"}</span>
+        <span className="font-bebas text-[1.375rem] tracking-[0.06em] text-primary">
+          {code || "········"}
+        </span>
         {copied ? (
           <Check className="size-5 text-primary" aria-hidden="true" />
         ) : (
-          <Copy className="size-5 text-muted-foreground" aria-hidden="true" />
+          <Copy className="size-5 text-[#9C97B5]" aria-hidden="true" />
         )}
         <span className="sr-only">Copy your friend code</span>
       </button>
 
-      <div className="mt-4 flex justify-center">
+      <div className="mt-[11px] flex justify-center">
         {qr ? (
           <img
             src={qr}
             alt="QR code holding your ApexGarage friend invite link"
-            className="size-44 rounded-xl border border-border bg-white p-2"
+            className="size-44 rounded-[8px] border border-[#2A2735] bg-white p-2"
           />
         ) : (
-          <div className="size-44 animate-pulse rounded-xl border border-border bg-secondary" />
+          <div className="size-44 animate-pulse rounded-[8px] border border-[#2A2735] bg-secondary" />
         )}
       </div>
 
@@ -443,9 +452,9 @@ function FriendCodeSection({
         type="button"
         onClick={share}
         disabled={!code}
-        className="tech-button mt-4 flex w-full items-center justify-center gap-2 bg-secondary py-3 text-[0.65rem]"
+        className="mt-[11px] flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#201D2A] py-3 font-data text-[0.59375rem] font-bold tracking-[0.06em] text-foreground uppercase"
       >
-        <Share2 className="size-4" aria-hidden="true" />
+        <Share2 className="size-[13px]" strokeWidth={2.2} aria-hidden="true" />
         Share via text or link
       </button>
     </section>
@@ -479,10 +488,12 @@ function AddFriendSection({ onAdded }: { onAdded: () => void }) {
   });
 
   return (
-    <section className="tech-panel mt-6 p-4">
-      <h2 className="font-data text-sm font-bold uppercase text-accent">03 // Enter friend code</h2>
+    <section className="tech-panel mt-[10px] px-[14px] py-3">
+      <h2 className="font-data text-[0.65625rem] font-bold tracking-[0.1em] text-accent uppercase">
+        03 // Enter friend code
+      </h2>
       <form
-        className="mt-3 flex gap-2"
+        className="mt-[9px] flex gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           add.mutate(code);
@@ -494,12 +505,12 @@ function AddFriendSection({ onAdded }: { onAdded: () => void }) {
           placeholder="ABCD2345"
           autoCapitalize="characters"
           spellCheck={false}
-          className="flex-1 rounded-md border border-border bg-background px-3 py-2.5 font-data text-sm outline-none focus:border-primary"
+          className="h-[38px] flex-1 rounded-[8px] border border-[#2A2735] bg-[#0B0B0E] px-3 font-data text-sm outline-none focus:border-primary"
         />
         <button
           type="submit"
           disabled={add.isPending}
-          className="tech-button flex items-center gap-2 bg-primary px-4 text-[0.65rem] text-primary-foreground disabled:opacity-60"
+          className="flex h-[38px] items-center justify-center gap-2 rounded-[8px] bg-primary px-4 font-data text-[0.59375rem] font-bold text-primary-foreground uppercase disabled:opacity-60"
         >
           <UserPlus className="size-4" aria-hidden="true" />
           {add.isPending ? "Adding…" : "Add"}
@@ -550,7 +561,7 @@ function FriendList({
   });
 
   return (
-    <div className="tech-panel p-4">
+    <div className="tech-panel px-[14px] py-3">
       {collapsible ? (
         <button
           type="button"
@@ -558,37 +569,37 @@ function FriendList({
           aria-expanded={open}
           className="flex w-full items-center justify-between gap-2"
         >
-          <h2 className="font-data text-sm font-bold uppercase">
-            {title}
-            <span className="ml-2 text-[0.65rem] font-bold text-muted-foreground">
-              ({rows.length})
-            </span>
+          <h2 className="font-data text-[0.65625rem] font-bold tracking-[0.06em] uppercase">
+            {title} <span className="text-[#5F5A72]">({rows.length})</span>
           </h2>
           <ChevronDown
             className={cn(
-              "size-4 text-muted-foreground transition-transform duration-200",
+              "size-3.5 text-[#5F5A72] transition-transform duration-200",
               open && "rotate-180",
             )}
+            strokeWidth={2.4}
             aria-hidden="true"
           />
         </button>
       ) : (
-        <h2 className="font-data text-sm font-bold uppercase">{title}</h2>
+        <h2 className="font-data text-[0.65625rem] font-bold tracking-[0.06em] uppercase">
+          {title}
+        </h2>
       )}
       {collapsible && !open ? null : rows.length === 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">{empty}</p>
+        <p className="mt-2 font-data text-[0.5625rem] text-[#9C97B5]">{empty}</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {rows.map((row) => (
             <li
               key={row.friend_id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-2.5"
+              className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2A2735] bg-[#0B0B0E] px-3 py-2.5"
             >
               <div className="min-w-0">
-                <p className="truncate font-display text-sm font-bold">
+                <p className="truncate font-bebas text-base leading-none tracking-[0.01em] uppercase">
                   {row.display_name || "Spotter"}
                 </p>
-                <p className="text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="mt-1 font-data text-[0.55rem] tracking-[0.1em] text-[#7A7590] uppercase">
                   {row.friend_code}
                 </p>
               </div>
@@ -597,7 +608,7 @@ function FriendList({
                   <button
                     type="button"
                     onClick={() => respond.mutate({ friendId: row.friend_id, accept: true })}
-                    className="rounded-lg bg-primary p-2 text-primary-foreground"
+                    className="rounded-[8px] bg-primary p-2 text-primary-foreground"
                     aria-label={`Accept ${row.display_name || "spotter"}`}
                   >
                     <Check className="size-4" aria-hidden="true" />
@@ -605,7 +616,7 @@ function FriendList({
                   <button
                     type="button"
                     onClick={() => respond.mutate({ friendId: row.friend_id, accept: false })}
-                    className={cn("rounded-lg border border-border p-2 text-muted-foreground")}
+                    className="rounded-[8px] border border-[#2A2735] p-2 text-[#9C97B5]"
                     aria-label={`Decline ${row.display_name || "spotter"}`}
                   >
                     <X className="size-4" aria-hidden="true" />
@@ -632,17 +643,17 @@ function AutodexReviewLink() {
   return (
     <Link
       to="/autodex-review"
-      className="tech-panel mt-6 flex items-center justify-between gap-3 p-4"
+      className="tech-panel mt-[10px] flex items-center justify-between gap-3 px-[14px] py-3"
     >
       <span>
-        <span className="block font-display text-sm font-bold uppercase tracking-[0.14em]">
+        <span className="block font-bebas text-base leading-none tracking-[0.02em] uppercase">
           AutoDex review
         </span>
-        <span className="block font-data text-[0.6rem] uppercase text-muted-foreground">
+        <span className="mt-0.5 block font-data text-[0.5625rem] text-[#9C97B5] uppercase">
           Approve researched cars before they join the library
         </span>
       </span>
-      <span className="font-display text-lg font-bold text-primary">{pending}</span>
+      <span className="font-bebas text-xl text-primary">{pending}</span>
     </Link>
   );
 }

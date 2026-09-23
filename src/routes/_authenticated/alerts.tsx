@@ -144,10 +144,7 @@ function AlertsPage() {
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> Home
       </Link>
-      <p className="mt-4 font-data text-[0.6rem] font-bold uppercase tracking-[0.16em] text-primary">
-        Signals // Live
-      </p>
-      <h1 className="mt-1 font-bebas text-4xl uppercase leading-none">Alerts</h1>
+      <h1 className="mt-4 font-bebas text-4xl uppercase leading-none">Alerts</h1>
 
       {IS_NATIVE ? (
         nativePush === "denied" ? (
