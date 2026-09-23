@@ -223,12 +223,31 @@ function FeedPage() {
           </Link>
         ) : tab === "friends" ? (
           <div className="tech-panel mt-4 flex min-h-40 flex-col items-center justify-center gap-2 rounded-[2rem] border border-dashed border-border/70 p-6 text-center">
-            <p className="font-display text-2xl tracking-wide text-foreground">
-              no car of the day so far... :(
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Nothing has been caught today. Snap a car and it takes the crown.
-            </p>
+            {data && data.friendCount === 0 ? (
+              <>
+                <p className="font-display text-2xl tracking-wide text-foreground">
+                  nobody to compete with yet
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Go get a friend so you've got someone to beat for Car of the Day.
+                </p>
+                <Link
+                  to="/settings"
+                  className="tech-button mt-3 inline-flex w-full items-center justify-center gap-2 border border-border px-4 py-3 text-sm transition-colors hover:border-accent/60 hover:bg-secondary"
+                >
+                  <UserPlus className="size-4" aria-hidden="true" /> Add a friend
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="font-display text-2xl tracking-wide text-foreground">
+                  no car of the day :(
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Nothing has been caught today. Snap a car and it takes the crown.
+                </p>
+              </>
+            )}
           </div>
         ) : (
           <div className="tech-panel mt-4 flex min-h-40 flex-col items-center justify-center gap-2 rounded-[2rem] border border-dashed border-border/70 p-6 text-center">
