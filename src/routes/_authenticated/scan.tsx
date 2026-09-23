@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Camera,
   Check,
@@ -41,6 +41,7 @@ import { useRegistryModels } from "@/hooks/useRegistryModels";
 import { fileToDataUrl } from "@/lib/photo";
 import { photoFilename, savePhotosToDevice } from "@/lib/savePhoto";
 import { identifyCar } from "@/lib/identify.functions";
+import { useScanFullScreen } from "@/lib/scanFullScreen";
 import { formatResetDate } from "@/lib/scanUsage";
 import { MAX_PHOTOS_PER_SAVE, saveSpot } from "@/lib/spots.functions";
 import { cn } from "@/lib/utils";
@@ -72,6 +73,12 @@ function ScanPage() {
   const queryClient = useQueryClient();
 
   const [phase, setPhase] = useState<Phase>("capture");
+  const { setFullScreen } = useScanFullScreen();
+  // Only the live camera view needs the fixed, page-scroll-locked layout —
+  // confirm/result are normal scrollable pages, same as every other route.
+  useLayoutEffect(() => {
+    setFullScreen(phase === "capture");
+  }, [phase, setFullScreen]);
   const [shots, setShots] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [car, setCar] = useState<CarSpec | null>(null);
@@ -307,7 +314,7 @@ function ScanPage() {
   }
 
   return (
-    <main className="h-full overflow-y-auto px-4 pt-7">
+    <main className="px-4 pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <input
         ref={inputRef}
         type="file"
@@ -851,7 +858,7 @@ function ConfirmView({
   const selected = candidates.find((candidate) => candidate.key === selectedKey) ?? null;
 
   return (
-    <main className="h-full overflow-y-auto px-4 pb-32 pt-7">
+    <main className="px-4 pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <p className="text-center font-data text-[0.6rem] font-bold uppercase tracking-[0.2em] text-accent">
         Match · AutoDex library
       </p>

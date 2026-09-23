@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { OnboardingTourProvider } from "@/components/OnboardingTour";
 import { PageTransition } from "@/components/PageTransition";
 import { PullToRefresh } from "@/components/PullToRefresh";
+import { ScanFullScreenProvider, useScanFullScreen } from "@/lib/scanFullScreen";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -21,13 +22,24 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
+  return (
+    <ScanFullScreenProvider>
+      <AuthenticatedLayoutInner />
+    </ScanFullScreenProvider>
+  );
+}
+
+function AuthenticatedLayoutInner() {
   const queryClient = useQueryClient();
   const refresh = useCallback(() => queryClient.refetchQueries({ type: "active" }), [queryClient]);
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // the scanner is a full-screen fixed camera view: no pull-to-refresh or
-  // transform-based transition, which would break its positioning
-  const fullScreen = pathname.startsWith("/scan");
+  // the live camera view is a full-screen fixed layout: no pull-to-refresh
+  // or transform-based transition, which would break its positioning. Only
+  // the "capture" phase actually needs that — scan.tsx flips this off once
+  // it moves to the (normal, scrollable) confirm/result screens.
+  const { fullScreen: scanFullScreen } = useScanFullScreen();
+  const fullScreen = pathname.startsWith("/scan") && scanFullScreen;
 
   // the scanner fills the viewport, so lock page scrolling entirely while it's open
   useEffect(() => {
