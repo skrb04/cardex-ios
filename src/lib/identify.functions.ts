@@ -38,7 +38,24 @@ export async function identifyCar(input: z.infer<typeof IdentifyInput>): Promise
   const { data: result, error } = await supabase.functions.invoke<IdentifyResult>("car-ai", {
     body: { action: "identify", photoDataUrls: data.photoDataUrls },
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    // FunctionsHttpError exposes the raw Response on `.context` — read it so
+    // a 429 scan-limit response surfaces a real message instead of
+    // supabase-js's generic "non-2xx status code" text.
+    const context = (error as { context?: Response }).context;
+    if (context) {
+      const body: unknown = await context.json().catch(() => null);
+      if (
+        body &&
+        typeof body === "object" &&
+        "code" in body &&
+        body.code === "scan_limit_reached"
+      ) {
+        throw new Error("You've hit your monthly scan limit — it resets next month.");
+      }
+    }
+    throw new Error(error.message);
+  }
   if (!result) throw new Error("Scan failed — no response from the identification service.");
   return result;
 }

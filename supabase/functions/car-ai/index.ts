@@ -26,6 +26,7 @@
  * Requires the `OPENAI_API_KEY` secret:
  *   supabase secrets set OPENAI_API_KEY=sk-...
  */
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 
 import { handlePreflight, jsonResponse } from "../_shared/cors.ts";
@@ -36,6 +37,12 @@ import { resolveCarStats } from "../_shared/lib/carStats.ts";
 import { researchCar, type ResearchedCar } from "../_shared/lib/carResearch.ts";
 import { verifyVehicle } from "../_shared/lib/vehicleRef.ts";
 import { matchKnownCar } from "../_shared/lib/carKnowledge.ts";
+
+// No subscription tiers exist yet (Superwall/IAP is still pending the paid
+// Apple Developer account), so every user shares one interim monthly cap,
+// sized to the planned Pro allowance. This just guards against runaway
+// OpenAI cost until per-user tier limits can be looked up here instead.
+const MONTHLY_SCAN_LIMIT = 50;
 
 const IdentifyBody = z.object({
   action: z.literal("identify"),
@@ -148,6 +155,7 @@ Deno.serve(async (req) => {
 
   try {
     // Verify the caller is a real signed-in user before doing anything.
+    const authHeader = req.headers.get("authorization") ?? "";
     await requireUser(req);
 
     const rawBody: unknown = await req.json().catch(() => null);
@@ -161,6 +169,36 @@ Deno.serve(async (req) => {
     const body = parsed.data;
 
     if (body.action === "identify") {
+      const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+      const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        throw new Error("Supabase is not configured for this function.");
+      }
+
+      // The caller's own JWT-scoped client, so increment_scan_usage runs as
+      // this user (it's SECURITY DEFINER and reads auth.uid() internally).
+      const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        global: { headers: { Authorization: authHeader } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+
+      const { data: usage, error: usageError } = await userClient
+        .rpc("increment_scan_usage", { _limit: MONTHLY_SCAN_LIMIT })
+        .single();
+      if (usageError) throw new Error(usageError.message);
+
+      const { allowed } = usage as { allowed: boolean };
+      if (!allowed) {
+        return jsonResponse(
+          {
+            error: "Monthly scan limit reached",
+            code: "scan_limit_reached",
+            limit: MONTHLY_SCAN_LIMIT,
+          },
+          { status: 429 },
+        );
+      }
+
       const result = await identifyCar(body.photoDataUrls);
       return jsonResponse(result);
     }
