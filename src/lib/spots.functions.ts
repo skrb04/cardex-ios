@@ -2,7 +2,13 @@ import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import { requireUserId } from "@/lib/authUser";
-import { buildCarSpec, RARITY_ORDER, vehicleSlugFrom, type CarSpec } from "@/lib/carCatalog";
+import {
+  buildCarSpec,
+  colorFamily,
+  RARITY_ORDER,
+  vehicleSlugFrom,
+  type CarSpec,
+} from "@/lib/carCatalog";
 
 /** A card carries at most this many photos, ever — taking or adding past the
  * cap means replacing one of the existing photos instead of stacking more. */
@@ -181,6 +187,11 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
   // matching on make + model alone is far more reliable than trusting the AI
   // to describe the same physical car identically twice. The most recently
   // spotted card wins when more than one exists.
+  //
+  // Exotic/Legendary cars are the exception: they're rare enough that a
+  // different color really is a different car worth its own card, so those
+  // still match on a coarse color family (robust to wording — "matte
+  // black" vs "black" both bucket the same) rather than ignoring color.
   let existing: {
     id: string;
     times_spotted: number;
@@ -188,16 +199,22 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     last_spotted_at: string;
   } | null = exact ?? null;
   if (!existing) {
-    const { data: sameModel } = await supabase
+    const sameModelQuery = supabase
       .from("spots")
-      .select("id, times_spotted, first_spotted_at, last_spotted_at")
+      .select("id, times_spotted, first_spotted_at, last_spotted_at, color")
       .eq("user_id", userId)
       .eq("make", car.make)
       .eq("model", car.model)
-      .order("last_spotted_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    existing = sameModel ?? null;
+      .order("last_spotted_at", { ascending: false });
+
+    if (car.rarity === "Exotic" || car.rarity === "Legendary") {
+      const { data: sameModel } = await sameModelQuery.limit(20);
+      existing =
+        (sameModel ?? []).find((row) => colorFamily(row.color) === colorFamily(car.color)) ?? null;
+    } else {
+      const { data: sameModel } = await sameModelQuery.limit(1).maybeSingle();
+      existing = sameModel ?? null;
+    }
   }
 
   let spotId: string;
