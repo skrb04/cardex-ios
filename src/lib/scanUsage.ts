@@ -24,7 +24,13 @@ function nextResetDate(): Date {
 }
 
 export function formatResetDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
+  // resetsAt is midnight UTC — format in UTC too, or a phone behind UTC
+  // would roll it back to the previous day's local date.
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
 
 /** Reads the caller's own scan count for the current month (RLS-scoped). */
