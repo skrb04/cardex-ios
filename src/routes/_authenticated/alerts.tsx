@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { Capacitor } from "@capacitor/core";
 import {
   ArrowLeft,
   Bell,
@@ -24,7 +25,10 @@ import {
   syncSeenNow,
   type PermissionState,
 } from "@/lib/notifications";
+import { nativePushPermissionState } from "@/lib/pushNotifications";
 import { cn } from "@/lib/utils";
+
+const IS_NATIVE = Capacitor.isNativePlatform();
 
 export const Route = createFileRoute("/_authenticated/alerts")({
   head: () => ({
@@ -88,8 +92,15 @@ function AlertsPage() {
   const queryClient = useQueryClient();
   const { items, isLoading } = useNotifications();
   const [permission, setPermission] = useState<PermissionState>("default");
+  const [nativePush, setNativePush] = useState<"granted" | "denied" | "prompt" | null>(null);
 
-  useEffect(() => setPermission(popupState()), []);
+  useEffect(() => {
+    if (IS_NATIVE) {
+      void nativePushPermissionState().then(setNativePush);
+    } else {
+      setPermission(popupState());
+    }
+  }, []);
 
   // opening this screen counts as seeing everything
   useEffect(() => {
@@ -138,7 +149,26 @@ function AlertsPage() {
       </p>
       <h1 className="mt-1 font-bebas text-4xl uppercase leading-none">Alerts</h1>
 
-      {permission !== "granted" ? (
+      {IS_NATIVE ? (
+        nativePush === "denied" ? (
+          <p className="tech-panel mt-5 flex items-start gap-3 border-primary px-4 py-3 shadow-[0_0_14px_-4px_var(--primary)]">
+            <BellRing className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+            <span className="flex-1">
+              <span className="block font-bebas text-base uppercase leading-none">
+                Push notifications are off
+              </span>
+              <span className="mt-1 block font-data text-[0.65rem] text-muted-foreground">
+                Turn them on in iPhone Settings → Notifications → Cardex to get alerts when the
+                app isn't open.
+              </span>
+            </span>
+          </p>
+        ) : nativePush === "granted" ? (
+          <p className="mt-5 flex items-center gap-2 font-data text-[0.65rem] uppercase text-accent">
+            <Check className="size-4" aria-hidden="true" /> Push notifications are on
+          </p>
+        ) : null
+      ) : permission !== "granted" ? (
         <button
           type="button"
           onClick={() => void askForPopups()}

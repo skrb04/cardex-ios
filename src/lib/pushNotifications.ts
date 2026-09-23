@@ -54,6 +54,13 @@ export function attachPushListeners(onOpenLink: (link: string) => void): () => v
   };
 }
 
+/** Current native permission state, for surfacing status in the UI (no-op prompt on iOS). */
+export async function nativePushPermissionState(): Promise<"granted" | "denied" | "prompt"> {
+  if (!Capacitor.isNativePlatform()) return "prompt";
+  const { receive } = await PushNotifications.checkPermissions();
+  return receive === "granted" ? "granted" : receive === "denied" ? "denied" : "prompt";
+}
+
 /** Drops this device's token both locally and server-side — call on sign-out. */
 export async function unregisterPush(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
