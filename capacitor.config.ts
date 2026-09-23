@@ -18,7 +18,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const devServerUrl = process.env["CAP_SERVER_URL"];
 
 const config: CapacitorConfig = {
-  appId: "app.lovable.cardex",
+  appId: "com.apexgarage.app",
   appName: "ApexGarage",
   webDir: "dist",
   ...(devServerUrl
