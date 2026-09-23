@@ -91,14 +91,21 @@ function AuthPage() {
 
   if (checkEmail) {
     return (
-      <main className="screen-noise tech-grid mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6">
-        <h1 className="font-bebas text-3xl leading-none tracking-[0.02em] uppercase">
+      <main className="screen-noise tech-grid relative mx-auto flex min-h-screen max-w-lg flex-col justify-center overflow-hidden px-6">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: "radial-gradient(circle at 50% 30%, #1b1824, var(--background) 62%)",
+          }}
+        />
+        <h1 className="relative font-bebas text-3xl leading-none tracking-[0.02em] uppercase">
           Check your email
         </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="relative mt-3 text-sm text-muted-foreground">
           We sent a confirmation link to {email}. Tap it and you're in.
         </p>
-        <Link to="/" className="mt-6 text-sm text-accent underline">
+        <Link to="/" className="relative mt-6 text-sm text-accent underline">
           Back to start
         </Link>
       </main>
@@ -106,23 +113,29 @@ function AuthPage() {
   }
 
   return (
-    <main className="screen-noise tech-grid mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-12">
+    <main className="screen-noise tech-grid relative mx-auto flex min-h-screen max-w-lg flex-col justify-center overflow-hidden px-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(circle at 50% 30%, #1b1824, var(--background) 62%)" }}
+      />
+
       {mode === "signup" ? (
-        <h1 className="font-bebas text-[2.75rem] leading-[0.92] tracking-[0.02em] uppercase">
+        <h1 className="relative font-bebas text-[2.75rem] leading-[0.92] tracking-[0.02em] uppercase">
           Start your
           <br />
           garage
         </h1>
       ) : (
-        <h1 className="font-bebas text-[2.75rem] leading-[0.92] tracking-[0.02em] uppercase">
+        <h1 className="relative font-bebas text-[2.75rem] leading-[0.92] tracking-[0.02em] uppercase">
           Welcome back
         </h1>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-[30px] space-y-[15px]">
+      <form onSubmit={handleSubmit} className="relative mt-[30px] space-y-[15px]">
         {mode === "signup" && (
           <label className="block">
-            <span className="mb-1.5 block font-data text-[0.56rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+            <span className="mb-1.5 block text-[0.5625rem] font-bold tracking-[0.12em] text-[#7A7590] uppercase">
               Username
             </span>
             <input
@@ -133,12 +146,12 @@ function AuthPage() {
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="h-[46px] w-full rounded-[10px] border border-border bg-surface px-4 font-data text-sm outline-none focus:border-primary"
+              className="h-[46px] w-full rounded-[10px] border border-[#2A2735] bg-[#131119] px-4 font-data text-sm outline-none focus:border-primary"
             />
           </label>
         )}
         <label className="block">
-          <span className="mb-1.5 block font-data text-[0.56rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+          <span className="mb-1.5 block text-[0.5625rem] font-bold tracking-[0.12em] text-[#7A7590] uppercase">
             Email
           </span>
           <input
@@ -147,11 +160,11 @@ function AuthPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-[46px] w-full rounded-[10px] border border-border bg-surface px-4 font-data text-sm outline-none focus:border-primary"
+            className="h-[46px] w-full rounded-[10px] border border-[#2A2735] bg-[#131119] px-4 font-data text-sm outline-none focus:border-primary"
           />
         </label>
         <label className="block">
-          <span className="mb-1.5 block font-data text-[0.56rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+          <span className="mb-1.5 block text-[0.5625rem] font-bold tracking-[0.12em] text-[#7A7590] uppercase">
             Password
           </span>
           <input
@@ -161,7 +174,7 @@ function AuthPage() {
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-[46px] w-full rounded-[10px] border border-border bg-surface px-4 font-data text-sm outline-none focus:border-primary"
+            className="h-[46px] w-full rounded-[10px] border border-[#2A2735] bg-[#131119] px-4 font-data text-sm outline-none focus:border-primary"
           />
         </label>
         <button
@@ -176,7 +189,7 @@ function AuthPage() {
       <button
         type="button"
         onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-        className="mt-4 text-center font-data text-[0.625rem] text-muted-foreground"
+        className="relative mt-4 text-center text-[0.625rem] text-[#7A7590]"
       >
         {mode === "signin" ? (
           <>
