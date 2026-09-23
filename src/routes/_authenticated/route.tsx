@@ -34,12 +34,20 @@ function AuthenticatedLayoutInner() {
   const refresh = useCallback(() => queryClient.refetchQueries({ type: "active" }), [queryClient]);
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  // the live camera view is a full-screen fixed layout: no pull-to-refresh
-  // or transform-based transition, which would break its positioning. Only
-  // the "capture" phase actually needs that — scan.tsx flips this off once
-  // it moves to the (normal, scrollable) confirm/result screens.
+  // Whether Outlet is wrapped in PullToRefresh/PageTransition stays tied to
+  // the route alone (not the scan phase): those wrappers change the DOM
+  // structure around Outlet, and toggling that mid-mount — e.g. when
+  // scan.tsx flips phases — would make React unmount and remount the whole
+  // route, wiping its state. Route changes already remount regardless, so
+  // it's safe to key this off pathname only.
+  const onScanRoute = pathname.startsWith("/scan");
+
+  // Only the live camera phase needs the actual fixed, scroll-locked
+  // layout — scan.tsx flips this off once it moves to the (normal,
+  // scrollable) confirm/result screens. This is just a CSS/scroll-lock
+  // toggle on the same tree, so it's safe to change mid-mount.
   const { fullScreen: scanFullScreen } = useScanFullScreen();
-  const fullScreen = pathname.startsWith("/scan") && scanFullScreen;
+  const fullScreen = onScanRoute && scanFullScreen;
 
   // the scanner fills the viewport, so lock page scrolling entirely while it's open
   useEffect(() => {
@@ -72,7 +80,7 @@ function AuthenticatedLayoutInner() {
           fullScreen ? "h-[100dvh] overflow-hidden" : "min-h-screen pb-24",
         )}
       >
-        {fullScreen ? (
+        {onScanRoute ? (
           <Outlet />
         ) : (
           <PullToRefresh onRefresh={refresh}>
