@@ -176,7 +176,7 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
 
   const { data: exact } = await supabase
     .from("spots")
-    .select("id, times_spotted, first_spotted_at, last_spotted_at")
+    .select("id, times_spotted, first_spotted_at, last_spotted_at, color, color_history")
     .eq("user_id", userId)
     .eq("car_slug", car.slug)
     .maybeSingle();
@@ -198,11 +198,13 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     times_spotted: number;
     first_spotted_at: string;
     last_spotted_at: string;
+    color: string | null;
+    color_history: string[] | null;
   } | null = exact ?? null;
   if (!existing) {
     const sameModelQuery = supabase
       .from("spots")
-      .select("id, times_spotted, first_spotted_at, last_spotted_at, color")
+      .select("id, times_spotted, first_spotted_at, last_spotted_at, color, color_history")
       .eq("user_id", userId)
       .eq("make", car.make)
       .eq("model", car.model)
@@ -227,12 +229,19 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
   if (existing) {
     const columns = { ...carColumns } as Record<string, unknown>;
     lastSpottedAt = new Date().toISOString();
+    // The color field only ever shows the latest catch — stash the color it's
+    // about to overwrite so a later trade of one of these duplicates has a
+    // real past color to hand over instead of just cloning the current one.
+    const colorHistory = existing.color
+      ? [...(existing.color_history ?? []), existing.color]
+      : (existing.color_history ?? []);
     const { error } = await supabase
       .from("spots")
       .update({
         ...columns,
         times_spotted: existing.times_spotted + 1,
         last_spotted_at: lastSpottedAt,
+        color_history: colorHistory,
         ...(coverPath ? { photo_path: coverPath } : {}),
         ...(data.note ? { note: data.note } : {}),
       })

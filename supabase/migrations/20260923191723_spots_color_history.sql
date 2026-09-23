@@ -1,0 +1,13 @@
+-- spots.color only ever holds the latest catch's color — a re-scan that
+-- merges into an existing card (Common cars always merge on make+model
+-- regardless of color; other rarities merge within a color family) just
+-- overwrote it, so a duplicate stack had no memory of any earlier catch's
+-- color. That meant trading away "one" duplicate could only ever hand
+-- over a clone of whatever the current color happens to be.
+--
+-- color_history holds those overwritten colors, oldest catch to newest
+-- (not including the current one, which stays in `color`). Existing
+-- stacks start with an empty history — there's no way to recover colors
+-- that were already overwritten before this column existed — but every
+-- catch from here on adds to it.
+ALTER TABLE public.spots ADD COLUMN color_history text[] NOT NULL DEFAULT '{}';

@@ -642,6 +642,7 @@ export type Database = {
         Row: {
           car_slug: string;
           color: string | null;
+          color_history: string[];
           cotd_comment: string | null;
           cotd_song: Json | null;
           drivetrain: string | null;
@@ -666,6 +667,7 @@ export type Database = {
         Insert: {
           car_slug: string;
           color?: string | null;
+          color_history?: string[];
           cotd_comment?: string | null;
           cotd_song?: Json | null;
           drivetrain?: string | null;
@@ -690,6 +692,7 @@ export type Database = {
         Update: {
           car_slug?: string;
           color?: string | null;
+          color_history?: string[];
           cotd_comment?: string | null;
           cotd_song?: Json | null;
           drivetrain?: string | null;
