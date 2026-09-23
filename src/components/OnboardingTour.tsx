@@ -3,7 +3,7 @@ import { Camera, Grid3x3, Trophy, Users, type LucideIcon } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
-import { hasSeenOnboarding, markOnboardingSeen } from "@/lib/onboarding";
+import { consumeJustSignedUp, hasSeenOnboarding, markOnboardingSeen } from "@/lib/onboarding";
 
 type TourStep = {
   route: "/scan" | "/garage" | "/feed" | "/profile";
@@ -68,7 +68,10 @@ export function OnboardingTourProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (active || hasSeenOnboarding()) return;
-    if (pathname.startsWith("/scan")) setActive(true);
+    if (!pathname.startsWith("/scan")) return;
+    // only auto-start for someone who just created an account — an existing
+    // spotter signing in fresh on a new device shouldn't see this unprompted
+    if (consumeJustSignedUp()) setActive(true);
   }, [pathname, active]);
 
   const start = useCallback(() => {

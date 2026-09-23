@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { markJustSignedUp } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -73,6 +74,7 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        markJustSignedUp();
         if (!data.session) {
           setCheckEmail(true);
           return;
