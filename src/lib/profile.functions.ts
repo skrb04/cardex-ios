@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { ClanCrestKey } from "@/lib/clanCrests";
+import { currentDay } from "@/lib/useLocalDay";
 
 const GetSpotterProfileInput = z.object({ userId: z.string().uuid() });
 
@@ -42,6 +43,7 @@ export async function getSpotterProfile(
 
   const { data: row, error } = await supabase.rpc("spotter_profile", {
     _user_id: data.userId,
+    _today: currentDay(),
   });
   if (error) throw error;
   if (!row) return null;

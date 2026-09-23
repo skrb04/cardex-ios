@@ -1051,7 +1051,10 @@ export type Database = {
         Returns: string;
       };
       shared_spot: { Args: { _spot_id: string }; Returns: Json };
-      spotter_profile: { Args: { _user_id: string }; Returns: Json };
+      spotter_profile: {
+        Args: { _today?: string; _user_id: string };
+        Returns: Json;
+      };
       unblock_clan_member: { Args: { _user_id: string }; Returns: string };
       unregister_all_push_tokens: { Args: never; Returns: undefined };
       update_clan:

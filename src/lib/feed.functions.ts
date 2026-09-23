@@ -193,6 +193,7 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
     accepted.map(async (friend) => {
       const { data: profile } = await supabase.rpc("spotter_profile", {
         _user_id: friend.friend_id,
+        _today: day,
       });
       if (profile && typeof profile === "object" && !Array.isArray(profile)) {
         friendProfiles.set(
@@ -317,12 +318,17 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
     .select("scope, scope_key, day, car_key, spot_id");
   const allWinners = (winnerRows ?? []) as WinnerRow[];
 
-  const friendPick = chooseDailyWinner(
-    cards,
-    day,
-    allWinners.filter((w) => w.scope === "friends" && w.scope_key === userId),
-    timeZone,
-  );
+  // With no accepted friends there's no one to out-rank, so skip the pick
+  // entirely — no Car of the Day shown, and nothing recorded as a win.
+  const friendPick =
+    accepted.length > 0
+      ? chooseDailyWinner(
+          cards,
+          day,
+          allWinners.filter((w) => w.scope === "friends" && w.scope_key === userId),
+          timeZone,
+        )
+      : { pick: null, others: 0, alreadyRecorded: false };
   const chosen = friendPick.pick;
   let reason = "";
   if (chosen) {
