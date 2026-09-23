@@ -16,7 +16,13 @@ export default defineConfig({
   base: process.env["VERCEL"] ? "/" : "./",
   plugins: [
     tsConfigPaths(),
-    tanstackRouter({ target: "react", autoCodeSplitting: true }),
+    // The whole app ships bundled in the native shell (no network fetch per
+    // route), so splitting each screen into its own lazily-imported chunk
+    // only adds an async-import stall the first time you tap into it each
+    // session — with none of the bandwidth-saving upside it'd have on a
+    // network-hosted site. Ship it as one bundle so every tab switch is
+    // instant from the first tap.
+    tanstackRouter({ target: "react", autoCodeSplitting: false }),
     viteReact(),
     tailwindcss(),
   ],
