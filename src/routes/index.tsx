@@ -54,51 +54,48 @@ function Landing() {
 
   return (
     <main className="screen-noise tech-grid mx-auto min-h-screen w-full max-w-lg px-5 pb-16 pt-12">
-      <p className="font-data text-[0.65rem] font-bold uppercase text-accent">
-        System online // Collection ready
-      </p>
-      <h1 className="mt-4 font-display text-[2.5rem] leading-[0.95] font-bold uppercase italic">
-        ApexGarage<span className="text-primary">.</span>
+      <h1 className="font-bebas text-[2.875rem] leading-[0.9] tracking-[0.01em] uppercase">
+        ApexGarage
       </h1>
-      <h2 className="mt-5 font-display text-3xl leading-none font-bold uppercase">
+      <h2 className="mt-2 font-bebas text-3xl leading-none tracking-[0.02em] uppercase">
         Catch cars
         <br />
-        in the wild.
+        in the wild
       </h2>
       <p className="mt-4 border-l-2 border-primary pl-4 text-sm leading-relaxed text-muted-foreground">
         Spot a car, snap it, and ApexGarage figures out what it is. Every catch becomes a
         collectible stat card in your garage — and the rare stuff glows.
       </p>
 
-      <div className="mt-8 flex flex-col gap-3">
+      <div className="mt-8 flex flex-col gap-2.5">
         <Link
           to="/auth"
           search={{ mode: "signup" }}
-          className="tech-button inline-flex items-center justify-center gap-2 bg-primary px-5 py-4 text-sm text-primary-foreground shadow-[0_0_26px_-9px_var(--primary)] transition-opacity hover:opacity-90"
+          className="tech-panel flex items-center justify-center gap-2 border-primary bg-primary p-[13px] font-bebas text-[1.0625rem] tracking-[0.05em] text-primary-foreground uppercase shadow-[0_0_22px_-6px_var(--primary)] transition-opacity hover:opacity-90"
         >
-          <Camera className="size-4" aria-hidden="true" /> Sign up free
+          <Camera className="size-[15px]" aria-hidden="true" /> Sign up free
         </Link>
         <Link
           to="/auth"
           search={{ mode: "signin" }}
-          className="tech-button inline-flex items-center justify-center gap-2 border border-border px-5 py-4 text-sm transition-colors hover:border-accent/60 hover:bg-secondary"
+          className="tech-panel flex items-center justify-center p-[13px] font-bebas text-[1.0625rem] tracking-[0.05em] uppercase transition-colors hover:border-accent/60"
         >
           Log in
         </Link>
-        <p className="text-center font-data text-[0.62rem] text-muted-foreground">
+        <p className="text-center font-data text-[0.56rem] text-muted-foreground">
           An account keeps your garage saved on every device.
         </p>
       </div>
 
-      <section className="mt-12">
-        <h2 className="font-data text-xs font-bold uppercase text-muted-foreground">
+      <section className="mt-8">
+        <h2 className="font-data text-[0.59rem] font-bold tracking-[0.1em] text-muted-foreground uppercase">
           Rarity spectrum // 05 tiers
         </h2>
-        <ul className="mt-4 space-y-2">
+        <ul className="mt-3 space-y-1.5">
           {RARITY_ORDER.map((rarity) => (
             <li
               key={rarity}
-              className="tech-panel flex items-center justify-between gap-3 px-4 py-3"
+              className="tech-panel flex items-center justify-between gap-3 px-3 py-2.5"
             >
               <RarityBadge rarity={rarity} />
               <span className="text-right text-xs text-muted-foreground">
@@ -109,7 +106,7 @@ function Landing() {
         </ul>
       </section>
 
-      <section className="mt-10 grid grid-cols-2 gap-3">
+      <section className="mt-8 grid grid-cols-2 gap-3">
         <Feature
           icon={<Sparkles className="size-4" aria-hidden="true" />}
           title="Auto ID"
@@ -133,8 +130,10 @@ function Feature({ icon, title, body }: { icon: React.ReactNode; title: string; 
   return (
     <div className="tech-panel p-4">
       <span className="text-primary">{icon}</span>
-      <h3 className="mt-2 font-display text-sm font-bold uppercase">{title}</h3>
-      <p className="mt-1 text-xs text-muted-foreground">{body}</p>
+      <h3 className="mt-2 font-bebas text-base leading-none tracking-[0.02em] uppercase">
+        {title}
+      </h3>
+      <p className="mt-1.5 text-xs text-muted-foreground">{body}</p>
     </div>
   );
 }

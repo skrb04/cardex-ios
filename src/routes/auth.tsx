@@ -92,16 +92,13 @@ function AuthPage() {
   if (checkEmail) {
     return (
       <main className="screen-noise tech-grid mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6">
-        <p className="font-data text-[0.65rem] font-bold uppercase text-accent">
-          Transmission sent
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold uppercase">
-          Check your email<span className="text-primary">.</span>
+        <h1 className="font-bebas text-3xl leading-none tracking-[0.02em] uppercase">
+          Check your email
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
           We sent a confirmation link to {email}. Tap it and you're in.
         </p>
-        <Link to="/" className="mt-6 text-sm text-primary underline">
+        <Link to="/" className="mt-6 text-sm text-accent underline">
           Back to start
         </Link>
       </main>
@@ -110,18 +107,22 @@ function AuthPage() {
 
   return (
     <main className="screen-noise tech-grid mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-12">
-      <p className="font-data text-[0.65rem] font-bold uppercase text-accent">
-        ApexGarage // Secure access
-      </p>
-      <h1 className="mt-3 font-display text-4xl font-bold uppercase italic">
-        {mode === "signin" ? "Welcome back" : "Start your garage"}
-        <span className="text-primary">.</span>
-      </h1>
+      {mode === "signup" ? (
+        <h1 className="font-bebas text-[2.75rem] leading-[0.92] tracking-[0.02em] uppercase">
+          Start your
+          <br />
+          garage
+        </h1>
+      ) : (
+        <h1 className="font-bebas text-[2.75rem] leading-[0.92] tracking-[0.02em] uppercase">
+          Welcome back
+        </h1>
+      )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-3">
+      <form onSubmit={handleSubmit} className="mt-[30px] space-y-[15px]">
         {mode === "signup" && (
           <label className="block">
-            <span className="font-data text-[0.62rem] font-bold uppercase text-muted-foreground">
+            <span className="mb-1.5 block font-data text-[0.56rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">
               Username
             </span>
             <input
@@ -132,12 +133,12 @@ function AuthPage() {
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="mt-1 w-full rounded-md border border-input bg-surface px-4 py-3 font-data text-sm outline-none focus:border-primary"
+              className="h-[46px] w-full rounded-[10px] border border-border bg-surface px-4 font-data text-sm outline-none focus:border-primary"
             />
           </label>
         )}
         <label className="block">
-          <span className="font-data text-[0.62rem] font-bold uppercase text-muted-foreground">
+          <span className="mb-1.5 block font-data text-[0.56rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">
             Email
           </span>
           <input
@@ -146,11 +147,11 @@ function AuthPage() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-input bg-surface px-4 py-3 font-data text-sm outline-none focus:border-primary"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-surface px-4 font-data text-sm outline-none focus:border-primary"
           />
         </label>
         <label className="block">
-          <span className="font-data text-[0.62rem] font-bold uppercase text-muted-foreground">
+          <span className="mb-1.5 block font-data text-[0.56rem] font-bold tracking-[0.12em] text-muted-foreground uppercase">
             Password
           </span>
           <input
@@ -160,13 +161,13 @@ function AuthPage() {
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-input bg-surface px-4 py-3 font-data text-sm outline-none focus:border-primary"
+            className="h-[46px] w-full rounded-[10px] border border-border bg-surface px-4 font-data text-sm outline-none focus:border-primary"
           />
         </label>
         <button
           type="submit"
           disabled={busy}
-          className="tech-button w-full bg-primary px-5 py-4 text-sm text-primary-foreground shadow-[0_0_24px_-9px_var(--primary)] disabled:opacity-60"
+          className="tech-panel flex w-full items-center justify-center border-primary bg-primary p-[14px] font-bebas text-lg tracking-[0.06em] text-primary-foreground uppercase shadow-[0_0_24px_-6px_var(--primary)] disabled:opacity-60"
         >
           {mode === "signin" ? "Sign in" : "Create account"}
         </button>
@@ -175,9 +176,17 @@ function AuthPage() {
       <button
         type="button"
         onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-        className="mt-6 text-center text-sm text-muted-foreground underline"
+        className="mt-4 text-center font-data text-[0.625rem] text-muted-foreground"
       >
-        {mode === "signin" ? "No account yet? Sign up" : "Already have an account? Sign in"}
+        {mode === "signin" ? (
+          <>
+            No account yet? <span className="text-accent underline">Sign up</span>
+          </>
+        ) : (
+          <>
+            Already have an account? <span className="text-accent underline">Sign in</span>
+          </>
+        )}
       </button>
     </main>
   );
