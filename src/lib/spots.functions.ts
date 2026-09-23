@@ -188,10 +188,11 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
   // to describe the same physical car identically twice. The most recently
   // spotted card wins when more than one exists.
   //
-  // Exotic/Legendary cars are the exception: they're rare enough that a
-  // different color really is a different car worth its own card, so those
-  // still match on a coarse color family (robust to wording — "matte
-  // black" vs "black" both bucket the same) rather than ignoring color.
+  // Common is the exception to the exception: everything Uncommon and up is
+  // rare enough that a different color really is a different car worth its
+  // own card, so those still match on a coarse color family (robust to
+  // wording — "matte black" vs "black" both bucket the same) rather than
+  // ignoring color.
   let existing: {
     id: string;
     times_spotted: number;
@@ -207,13 +208,13 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
       .eq("model", car.model)
       .order("last_spotted_at", { ascending: false });
 
-    if (car.rarity === "Exotic" || car.rarity === "Legendary") {
+    if (car.rarity === "Common") {
+      const { data: sameModel } = await sameModelQuery.limit(1).maybeSingle();
+      existing = sameModel ?? null;
+    } else {
       const { data: sameModel } = await sameModelQuery.limit(20);
       existing =
         (sameModel ?? []).find((row) => colorFamily(row.color) === colorFamily(car.color)) ?? null;
-    } else {
-      const { data: sameModel } = await sameModelQuery.limit(1).maybeSingle();
-      existing = sameModel ?? null;
     }
   }
 
