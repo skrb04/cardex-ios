@@ -31,7 +31,11 @@ const config: CapacitorConfig = {
       }
     : {}),
   ios: {
-    contentInset: "always",
+    // The web layer already pads for the notch/Dynamic Island itself
+    // (`env(safe-area-inset-top)` in styles.css) — letting iOS *also*
+    // auto-inset the WKWebView's scroll content ("always") double-counts
+    // that space and leaves a bare black gap above the real content.
+    contentInset: "never",
     limitsNavigationsToAppBoundDomains: false,
   },
   android: {
