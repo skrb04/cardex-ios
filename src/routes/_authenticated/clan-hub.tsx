@@ -287,23 +287,6 @@ function ClanHubPage() {
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const acceptFriend = useMutation({
-    mutationFn: async (userId: string) => {
-      const { error } = await supabase.rpc("respond_to_friend_request", {
-        _friend_id: userId,
-        _accept: true,
-      });
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => {
-      toast.success(`You and ${person?.name ?? "that spotter"} are now friends`);
-      setPerson(null);
-      void queryClient.invalidateQueries({ queryKey: ["friends"] });
-      void queryClient.invalidateQueries({ queryKey: ["feed"] });
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-
   const copyCode = (code: string) => {
     void navigator.clipboard
       .writeText(code)
@@ -1731,15 +1714,14 @@ function ClanHubPage() {
             }
             if (link?.status === "pending" && link.direction === "incoming") {
               return (
-                <button
-                  type="button"
-                  disabled={acceptFriend.isPending}
-                  onClick={() => acceptFriend.mutate(person.id)}
+                <Link
+                  to="/settings"
+                  search={{ section: "requests" }}
                   className="tech-button mt-4 flex w-full items-center justify-center gap-2 bg-primary px-3 py-2.5 text-[0.6rem] text-primary-foreground"
                 >
                   <UserPlus className="size-4" aria-hidden="true" />
-                  Accept friend request
-                </button>
+                  Respond to their request in Settings
+                </Link>
               );
             }
             if (link?.status === "pending") {
