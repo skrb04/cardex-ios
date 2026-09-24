@@ -1,8 +1,10 @@
+import { Capacitor } from "@capacitor/core";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { AUTH_CALLBACK_URL } from "@/lib/authDeepLink";
 import { markJustSignedUp } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/auth")({
@@ -69,7 +71,12 @@ function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            // Native: a custom-scheme link the app itself registers to open,
+            // so tapping the confirmation email lands back in the app already
+            // signed in (see src/lib/authDeepLink.ts) instead of Safari.
+            emailRedirectTo: Capacitor.isNativePlatform()
+              ? AUTH_CALLBACK_URL
+              : window.location.origin,
             data: { display_name: name },
           },
         });

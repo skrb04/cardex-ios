@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { attachAuthDeepLinkListener } from "@/lib/authDeepLink";
 import { ClanThemeProvider } from "@/lib/clanTheme";
 import { CLANS_ENABLED } from "@/lib/featureFlags";
 import { attachPushListeners, ensurePushRegistered, unregisterPush } from "@/lib/pushNotifications";
@@ -110,6 +111,13 @@ function RootComponent() {
   useEffect(() => {
     void ensurePushRegistered();
     return attachPushListeners((link) => window.location.assign(link));
+  }, []);
+
+  // Tapping the email confirmation link hands the app a com.apexgarage.app://
+  // URL instead of loading it as a page, so it never reaches supabase-js's
+  // usual on-page-load parsing -- finish the sign-in by hand and land on Scan.
+  useEffect(() => {
+    return attachAuthDeepLinkListener(() => window.location.assign("/scan"));
   }, []);
 
   return (
