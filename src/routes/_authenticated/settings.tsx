@@ -10,7 +10,9 @@ import {
   Copy,
   HelpCircle,
   LogOut,
+  Mail,
   Share2,
+  Shield,
   Trash2,
   TriangleAlert,
   UserPlus,
@@ -191,6 +193,23 @@ function SettingsPage() {
           </span>
         </span>
       </button>
+
+      <div className="mt-[10px] flex gap-[10px]">
+        <Link
+          to="/privacy"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-[8px] border border-[#2A2735] py-2.5 font-data text-[0.5625rem] font-bold tracking-[0.06em] text-[#9C97B5] uppercase"
+        >
+          <Shield className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+          Privacy
+        </Link>
+        <Link
+          to="/support"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-[8px] border border-[#2A2735] py-2.5 font-data text-[0.5625rem] font-bold tracking-[0.06em] text-[#9C97B5] uppercase"
+        >
+          <Mail className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+          Support
+        </Link>
+      </div>
 
       <button
         type="button"
