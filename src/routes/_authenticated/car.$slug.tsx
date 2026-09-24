@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Car, Download, Pencil, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -17,6 +17,7 @@ import {
   type SpotRecord,
 } from "@/lib/spots.functions";
 import { photoFilename, savePhotoToDevice, savePhotosToDevice } from "@/lib/savePhoto";
+import { goBack } from "@/lib/smartBack";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/car/$slug")({
@@ -43,6 +44,7 @@ function CarDetail() {
   const { slug } = Route.useParams();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const router = useRouter();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -104,12 +106,13 @@ function CarDetail() {
     });
 
   const back = (
-    <Link
-      to="/garage"
+    <button
+      type="button"
+      onClick={() => goBack(router, () => router.navigate({ to: "/garage" }))}
       className="inline-flex items-center gap-1.5 font-data text-xs font-bold uppercase tracking-widest text-accent"
     >
-      <ArrowLeft className="size-3.5" aria-hidden="true" /> Garage
-    </Link>
+      <ArrowLeft className="size-3.5" aria-hidden="true" /> Back
+    </button>
   );
 
   if (!car) {

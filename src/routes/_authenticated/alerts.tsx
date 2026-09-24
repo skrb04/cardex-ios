@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import {
@@ -26,6 +26,7 @@ import {
   type PermissionState,
 } from "@/lib/notifications";
 import { nativePushPermissionState } from "@/lib/pushNotifications";
+import { goBack } from "@/lib/smartBack";
 import { cn } from "@/lib/utils";
 
 const IS_NATIVE = Capacitor.isNativePlatform();
@@ -89,6 +90,7 @@ function timeAgo(iso: string): string {
 }
 
 function AlertsPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { items, isLoading } = useNotifications();
   const [permission, setPermission] = useState<PermissionState>("default");
@@ -138,12 +140,13 @@ function AlertsPage() {
 
   return (
     <main className="px-4 pt-7 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
-      <Link
-        to="/feed"
+      <button
+        type="button"
+        onClick={() => goBack(router, () => router.navigate({ to: "/feed" }))}
         className="inline-flex items-center gap-2 font-data text-[0.65rem] font-bold uppercase text-accent"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" /> Home
-      </Link>
+        <ArrowLeft className="size-4" aria-hidden="true" /> Back
+      </button>
       <h1 className="mt-4 font-bebas text-4xl uppercase leading-none">Alerts</h1>
 
       {IS_NATIVE ? (

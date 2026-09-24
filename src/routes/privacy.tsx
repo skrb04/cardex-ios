@@ -1,5 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 
+import { goBack } from "@/lib/smartBack";
+
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
@@ -27,7 +29,7 @@ function PrivacyPage() {
       <div className="relative">
         <button
           type="button"
-          onClick={() => router.history.back()}
+          onClick={() => goBack(router, () => router.navigate({ to: "/", replace: true }))}
           className="font-data text-[0.65rem] font-bold uppercase tracking-[0.1em] text-accent"
         >
           &larr; Back

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Camera, Images, Repeat, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { carLabel } from "@/lib/carCatalog";
 import { fileToDataUrl } from "@/lib/photo";
+import { goBack } from "@/lib/smartBack";
 import {
   MAX_PHOTOS_PER_SAVE,
   addSpotPhotos,
@@ -37,6 +38,7 @@ function AddPhotosPage() {
   const { slug } = Route.useParams();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const router = useRouter();
 
   const cameraRef = useRef<HTMLInputElement>(null);
   const libraryRef = useRef<HTMLInputElement>(null);
@@ -129,13 +131,13 @@ function AddPhotosPage() {
   });
 
   const back = (
-    <Link
-      to="/car/$slug"
-      params={{ slug }}
+    <button
+      type="button"
+      onClick={() => goBack(router, () => router.navigate({ to: "/car/$slug", params: { slug } }))}
       className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground"
     >
-      <ArrowLeft className="size-3.5" aria-hidden="true" /> Card
-    </Link>
+      <ArrowLeft className="size-3.5" aria-hidden="true" /> Back
+    </button>
   );
 
   if (!spot) {

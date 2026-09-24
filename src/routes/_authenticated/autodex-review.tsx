@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, ExternalLink, X } from "lucide-react";
 import { toast } from "sonner";
@@ -8,6 +8,7 @@ import {
   reviewCarSubmission,
   type CarSubmission,
 } from "@/lib/autodex.functions";
+import { goBack } from "@/lib/smartBack";
 
 export const Route = createFileRoute("/_authenticated/autodex-review")({
   head: () => ({
@@ -139,6 +140,7 @@ function SubmissionCard({
 }
 
 function AutodexReviewPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
 
   const query = useQuery({ queryKey: ["car-submissions"], queryFn: () => listCarSubmissions() });
@@ -159,13 +161,14 @@ function AutodexReviewPage() {
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pb-28 pt-5">
-      <Link
-        to="/garage"
+      <button
+        type="button"
+        onClick={() => goBack(router, () => router.navigate({ to: "/garage" }))}
         className="inline-flex items-center gap-1.5 font-data text-[0.6rem] uppercase tracking-widest text-muted-foreground"
       >
         <ArrowLeft className="size-3.5" aria-hidden="true" />
-        Garage
-      </Link>
+        Back
+      </button>
 
       <h1 className="mt-3 font-display text-lg font-bold uppercase tracking-[0.16em]">
         AutoDex review

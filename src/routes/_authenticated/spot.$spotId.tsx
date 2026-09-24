@@ -1,9 +1,10 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Camera, Lock } from "lucide-react";
 
 import { StatCard } from "@/components/StatCard";
 import { carLabel, rarityPoints } from "@/lib/carCatalog";
+import { goBack } from "@/lib/smartBack";
 import { getSharedSpot } from "@/lib/spots.functions";
 
 export const Route = createFileRoute("/_authenticated/spot/$spotId")({
@@ -40,6 +41,7 @@ function Row({ label, value }: { label: string; value: string }) {
 function SharedCarDetail() {
   const { spotId } = Route.useParams();
   const navigate = useNavigate();
+  const router = useRouter();
 
   const { data, isLoading } = useQuery({
     queryKey: ["shared-spot", spotId],
@@ -61,12 +63,13 @@ function SharedCarDetail() {
         <p className="mt-2 text-sm text-muted-foreground">
           This card doesn&apos;t exist anymore or the link is wrong.
         </p>
-        <Link
-          to="/feed"
+        <button
+          type="button"
+          onClick={() => goBack(router, () => router.navigate({ to: "/feed" }))}
           className="tech-button mt-4 inline-flex items-center gap-2 border border-border px-4 py-3 text-sm"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" /> Back to Home
-        </Link>
+          <ArrowLeft className="size-4" aria-hidden="true" /> Back
+        </button>
       </main>
     );
   }
@@ -83,10 +86,10 @@ function SharedCarDetail() {
     <main className="mx-auto w-full max-w-md px-4 pb-28 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
       <button
         type="button"
-        onClick={() => navigate({ to: "/feed" })}
+        onClick={() => goBack(router, () => router.navigate({ to: "/feed" }))}
         className="tech-button inline-flex items-center gap-2 border border-border px-3 py-2 font-data text-[0.62rem] font-bold uppercase"
       >
-        <ArrowLeft className="size-3.5" aria-hidden="true" /> Home
+        <ArrowLeft className="size-3.5" aria-hidden="true" /> Back
       </button>
 
       <p className="mt-4 font-data text-[0.62rem] font-bold uppercase tracking-[0.24em] text-accent">

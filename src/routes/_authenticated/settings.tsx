@@ -23,6 +23,7 @@ import { listCarSubmissions } from "@/lib/autodex.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { useOnboardingTour } from "@/components/OnboardingTour";
+import { goBack } from "@/lib/smartBack";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   validateSearch: (search: Record<string, unknown>): { section?: "requests" } =>
@@ -123,12 +124,13 @@ function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 pb-28 pt-7">
-      <Link
-        to="/feed"
+      <button
+        type="button"
+        onClick={() => goBack(router, () => router.navigate({ to: "/feed" }))}
         className="inline-flex items-center gap-1.5 font-data text-[0.625rem] font-bold tracking-[0.08em] text-accent uppercase"
       >
-        <ArrowLeft className="size-3.5" strokeWidth={2.4} aria-hidden="true" /> Home
-      </Link>
+        <ArrowLeft className="size-3.5" strokeWidth={2.4} aria-hidden="true" /> Back
+      </button>
       <header className="mt-[10px]">
         <h1 className="font-bebas text-[2.25rem] leading-[0.95] tracking-[0.02em] uppercase">
           Settings
