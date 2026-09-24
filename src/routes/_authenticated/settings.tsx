@@ -164,6 +164,7 @@ function SettingsPage() {
           rows={accepted}
           empty="No friends yet — share your code above."
           collapsible
+          showRemove
         />
         <FriendList
           title="Requests you sent"
@@ -529,6 +530,7 @@ function FriendList({
   rows,
   empty,
   showActions = false,
+  showRemove = false,
   collapsible = false,
   defaultOpen = false,
 }: {
@@ -536,6 +538,8 @@ function FriendList({
   rows: FriendRow[];
   empty: string;
   showActions?: boolean;
+  /** Lets an already-accepted friend be removed, with an inline confirm step. */
+  showRemove?: boolean;
   collapsible?: boolean;
   /** Opens (and scrolls into view) on mount — used to deep-link here from a friend-request notification. */
   defaultOpen?: boolean;
@@ -545,6 +549,7 @@ function FriendList({
   const openRef = useRef(open);
   openRef.current = open;
   const containerRef = useRef<HTMLDivElement>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -557,16 +562,17 @@ function FriendList({
   }, [defaultOpen]);
 
   const respond = useMutation({
-    mutationFn: async (vars: { friendId: string; accept: boolean }) => {
+    mutationFn: async (vars: { friendId: string; accept: boolean; removing?: boolean }) => {
       const { error } = await supabase.rpc("respond_to_friend_request", {
         _friend_id: vars.friendId,
         _accept: vars.accept,
       });
       if (error) throw new Error(error.message);
-      return vars.accept;
+      return vars;
     },
-    onSuccess: (accepted) => {
-      toast.success(accepted ? "Friend added" : "Request removed");
+    onSuccess: ({ accept, removing }) => {
+      toast.success(accept ? "Friend added" : removing ? "Friend removed" : "Request removed");
+      setConfirmRemoveId(null);
       void queryClient.invalidateQueries({ queryKey: ["friends"] });
     },
     onError: (error: Error) => toast.error(error.message),
@@ -602,41 +608,81 @@ function FriendList({
         <p className="mt-2 font-data text-[0.5625rem] text-[#9C97B5]">{empty}</p>
       ) : (
         <ul className="mt-3 space-y-2">
-          {rows.map((row) => (
-            <li
-              key={row.friend_id}
-              className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2A2735] bg-[#0B0B0E] px-3 py-2.5"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-bebas text-base leading-none tracking-[0.01em] uppercase">
-                  {row.display_name || "Spotter"}
+          {rows.map((row) =>
+            showRemove && confirmRemoveId === row.friend_id ? (
+              <li
+                key={row.friend_id}
+                className="flex items-center justify-between gap-3 rounded-[8px] border border-destructive/50 bg-[#0B0B0E] px-3 py-2.5"
+              >
+                <p className="min-w-0 truncate font-data text-[0.6rem] uppercase text-[#9C97B5]">
+                  Remove {row.display_name || "this spotter"}?
                 </p>
-                <p className="mt-1 font-data text-[0.55rem] tracking-[0.1em] text-[#7A7590] uppercase">
-                  {row.friend_code}
-                </p>
-              </div>
-              {showActions && (
                 <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
-                    onClick={() => respond.mutate({ friendId: row.friend_id, accept: true })}
-                    className="rounded-[8px] bg-primary p-2 text-primary-foreground"
-                    aria-label={`Accept ${row.display_name || "spotter"}`}
+                    onClick={() =>
+                      respond.mutate({ friendId: row.friend_id, accept: false, removing: true })
+                    }
+                    disabled={respond.isPending}
+                    className="rounded-[8px] bg-destructive px-3 py-2 font-data text-[0.6rem] font-bold uppercase text-destructive-foreground disabled:opacity-60"
                   >
-                    <Check className="size-4" aria-hidden="true" />
+                    Remove
                   </button>
                   <button
                     type="button"
-                    onClick={() => respond.mutate({ friendId: row.friend_id, accept: false })}
-                    className="rounded-[8px] border border-[#2A2735] p-2 text-[#9C97B5]"
-                    aria-label={`Decline ${row.display_name || "spotter"}`}
+                    onClick={() => setConfirmRemoveId(null)}
+                    className="rounded-[8px] border border-[#2A2735] px-3 py-2 font-data text-[0.6rem] font-bold uppercase text-[#9C97B5]"
                   >
-                    <X className="size-4" aria-hidden="true" />
+                    Cancel
                   </button>
                 </div>
-              )}
-            </li>
-          ))}
+              </li>
+            ) : (
+              <li
+                key={row.friend_id}
+                className="flex items-center justify-between gap-3 rounded-[8px] border border-[#2A2735] bg-[#0B0B0E] px-3 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-bebas text-base leading-none tracking-[0.01em] uppercase">
+                    {row.display_name || "Spotter"}
+                  </p>
+                  <p className="mt-1 font-data text-[0.55rem] tracking-[0.1em] text-[#7A7590] uppercase">
+                    {row.friend_code}
+                  </p>
+                </div>
+                {showActions && (
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => respond.mutate({ friendId: row.friend_id, accept: true })}
+                      className="rounded-[8px] bg-primary p-2 text-primary-foreground"
+                      aria-label={`Accept ${row.display_name || "spotter"}`}
+                    >
+                      <Check className="size-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => respond.mutate({ friendId: row.friend_id, accept: false })}
+                      className="rounded-[8px] border border-[#2A2735] p-2 text-[#9C97B5]"
+                      aria-label={`Decline ${row.display_name || "spotter"}`}
+                    >
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+                {showRemove && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRemoveId(row.friend_id)}
+                    className="shrink-0 rounded-[8px] border border-[#2A2735] p-2 text-[#9C97B5]"
+                    aria-label={`Remove ${row.display_name || "spotter"}`}
+                  >
+                    <Trash2 className="size-4" aria-hidden="true" />
+                  </button>
+                )}
+              </li>
+            ),
+          )}
         </ul>
       )}
     </div>
