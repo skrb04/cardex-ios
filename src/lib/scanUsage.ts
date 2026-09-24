@@ -35,6 +35,17 @@ export function formatResetDate(date: Date): string {
 }
 
 /**
+ * Hands back a scan charged by an identify call that didn't end in a saved
+ * card (retaken, backed out of, or rejected as not a real car) — the AI cost
+ * was already spent either way, but nothing kept shouldn't count against the
+ * limit.
+ */
+export async function refundScanUsage(): Promise<void> {
+  const { error } = await supabase.rpc("refund_scan_usage");
+  if (error) throw new Error(error.message);
+}
+
+/**
  * Reads the caller's own scan usage (RLS-scoped) and reports it against
  * their *current* cycle. The stored row only rolls forward server-side on
  * the next scan (see increment_scan_usage), so if a cycle boundary has

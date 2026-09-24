@@ -1017,6 +1017,7 @@ export type Database = {
             };
             Returns: string;
           };
+      refund_scan_usage: { Args: never; Returns: undefined };
       register_push_token: {
         Args: { _platform?: string; _token: string };
         Returns: undefined;

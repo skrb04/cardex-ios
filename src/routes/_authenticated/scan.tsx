@@ -42,7 +42,7 @@ import { fileToDataUrl } from "@/lib/photo";
 import { photoFilename, savePhotosToDevice } from "@/lib/savePhoto";
 import { identifyCar } from "@/lib/identify.functions";
 import { useScanFullScreen } from "@/lib/scanFullScreen";
-import { formatResetDate } from "@/lib/scanUsage";
+import { formatResetDate, refundScanUsage } from "@/lib/scanUsage";
 import { MAX_PHOTOS_PER_SAVE, saveSpot } from "@/lib/spots.functions";
 import { cn } from "@/lib/utils";
 import { useScanUsage } from "@/hooks/useScanUsage";
@@ -98,6 +98,30 @@ function ScanPage() {
   const [pickerReason, setPickerReason] = useState<string | null>(null);
   const [showMaxModal, setShowMaxModal] = useState(false);
   const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
+  // A successful identify charges a scan server-side regardless of what
+  // happens next -- that's when the OpenAI cost lands. This tracks whether
+  // that charge is still "owed" a save; refundIfPending hands it back
+  // anywhere the spotter backs out without one (retake, leaving the confirm
+  // screen, or a rejected non-car photo), so nothing kept never actually
+  // costs them a scan.
+  const scanChargedRef = useRef(false);
+
+  function refundIfPending() {
+    if (!scanChargedRef.current) return;
+    scanChargedRef.current = false;
+    void refundScanUsage()
+      .then(() => queryClient.invalidateQueries({ queryKey: ["scan-usage"] }))
+      .catch(() => {
+        // best-effort -- worst case this one scan doesn't get credited back
+      });
+  }
+
+  // Covers leaving the confirm screen some other way (bottom nav, back
+  // gesture) without tapping Retake or confirming a card.
+  useEffect(() => {
+    return () => refundIfPending();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function openCamera() {
     if (shots.length >= MAX_PHOTOS_PER_SAVE && replaceIndex === null) {
@@ -165,7 +189,9 @@ function ScanPage() {
         photoDataUrls: shots.slice(0, 3),
       });
       setConfidence(identified.confidence);
-      // A scan was just spent server-side, win or lose — refresh the counter.
+      // A scan was just spent server-side, win or lose — refresh the counter,
+      // and remember it's owed a save until commit() spends it for real.
+      scanChargedRef.current = true;
       void queryClient.invalidateQueries({ queryKey: ["scan-usage"] });
 
       if (identified.screenPhoto) {
@@ -198,6 +224,7 @@ function ScanPage() {
   }
 
   function resetScanState() {
+    refundIfPending();
     setPhase("capture");
     setConfidence(0);
     setCandidates([]);
@@ -213,6 +240,8 @@ function ScanPage() {
     setSaving(true);
     try {
       const outcome = await saveSpot({ car: spec, photos: shots });
+      // Saved for real — the scan charged for this identify is spent, not owed back.
+      scanChargedRef.current = false;
       setCar(spec);
       setSaved(outcome);
       setPhase("result");
@@ -230,6 +259,7 @@ function ScanPage() {
   }
 
   function reset() {
+    refundIfPending();
     setPhase("capture");
     setShots([]);
     setActiveIndex(0);
