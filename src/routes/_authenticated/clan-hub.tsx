@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -222,7 +222,14 @@ function ClanHubPage() {
   const [confirmKick, setConfirmKick] = useState(false);
   const logEnd = useRef<HTMLDivElement | null>(null);
 
+  const navigate = useNavigate();
+
   const openPerson = (id: string, name: string) => {
+    const link = friendLink.get(id);
+    if (link?.status === "pending" && link.direction === "incoming") {
+      void navigate({ to: "/settings", search: { section: "requests" } });
+      return;
+    }
     setConfirmRemove(false);
     setPerson({ id, name });
   };
@@ -1710,18 +1717,6 @@ function ClanHubPage() {
                   <UserMinus className="size-4" aria-hidden="true" />
                   Remove friend
                 </button>
-              );
-            }
-            if (link?.status === "pending" && link.direction === "incoming") {
-              return (
-                <Link
-                  to="/settings"
-                  search={{ section: "requests" }}
-                  className="tech-button mt-4 flex w-full items-center justify-center gap-2 bg-primary px-3 py-2.5 text-[0.6rem] text-primary-foreground"
-                >
-                  <UserPlus className="size-4" aria-hidden="true" />
-                  Respond to their request in Settings
-                </Link>
               );
             }
             if (link?.status === "pending") {
