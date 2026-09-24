@@ -174,13 +174,6 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     drivetrain: car.drivetrain,
   };
 
-  const { data: exact } = await supabase
-    .from("spots")
-    .select("id, times_spotted, first_spotted_at, last_spotted_at, color, color_history")
-    .eq("user_id", userId)
-    .eq("car_slug", car.slug)
-    .maybeSingle();
-
   // The scanner reads a re-photographed car's colour, model year and mods
   // inconsistently between shots (a WRX's tinted windows were caught on one
   // scan and missed entirely on the next), so none of those gate the match —
@@ -193,6 +186,18 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
   // own card, so those still match on a coarse color family (robust to
   // wording — "matte black" vs "black" both bucket the same) rather than
   // ignoring color.
+  //
+  // colorFamily("") is "" for every car with no detected color, so two
+  // different-colored cars that both happened to come back colorless (a
+  // close-up of a wheel, say) would otherwise compare equal and silently
+  // merge. When color is what's supposed to gate the match, an unknown
+  // color can never be trusted to match anything — including the exact
+  // car_slug, which folds the same empty color segment into itself — so it
+  // always lands on a new card instead of guessing.
+  const carColorFamily = colorFamily(car.color);
+  const colorGatesMatch = car.rarity !== "Common";
+  const colorUnknown = colorGatesMatch && !carColorFamily;
+
   let existing: {
     id: string;
     times_spotted: number;
@@ -200,23 +205,34 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     last_spotted_at: string;
     color: string | null;
     color_history: string[] | null;
-  } | null = exact ?? null;
-  if (!existing) {
-    const sameModelQuery = supabase
+  } | null = null;
+
+  if (!colorUnknown) {
+    const { data: exact } = await supabase
       .from("spots")
       .select("id, times_spotted, first_spotted_at, last_spotted_at, color, color_history")
       .eq("user_id", userId)
-      .eq("make", car.make)
-      .eq("model", car.model)
-      .order("last_spotted_at", { ascending: false });
+      .eq("car_slug", car.slug)
+      .maybeSingle();
+    existing = exact ?? null;
 
-    if (car.rarity === "Common") {
-      const { data: sameModel } = await sameModelQuery.limit(1).maybeSingle();
-      existing = sameModel ?? null;
-    } else {
-      const { data: sameModel } = await sameModelQuery.limit(20);
-      existing =
-        (sameModel ?? []).find((row) => colorFamily(row.color) === colorFamily(car.color)) ?? null;
+    if (!existing) {
+      const sameModelQuery = supabase
+        .from("spots")
+        .select("id, times_spotted, first_spotted_at, last_spotted_at, color, color_history")
+        .eq("user_id", userId)
+        .eq("make", car.make)
+        .eq("model", car.model)
+        .order("last_spotted_at", { ascending: false });
+
+      if (!colorGatesMatch) {
+        const { data: sameModel } = await sameModelQuery.limit(1).maybeSingle();
+        existing = sameModel ?? null;
+      } else {
+        const { data: sameModel } = await sameModelQuery.limit(20);
+        existing =
+          (sameModel ?? []).find((row) => colorFamily(row.color) === carColorFamily) ?? null;
+      }
     }
   }
 
