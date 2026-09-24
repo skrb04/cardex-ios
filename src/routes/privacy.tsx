@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -14,6 +14,8 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPage() {
+  const router = useRouter();
+
   return (
     <main className="screen-noise tech-grid relative mx-auto min-h-screen w-full max-w-lg overflow-hidden px-5 pt-[26px] pb-16">
       <div
@@ -23,12 +25,13 @@ function PrivacyPage() {
       />
 
       <div className="relative">
-        <Link
-          to="/"
+        <button
+          type="button"
+          onClick={() => router.history.back()}
           className="font-data text-[0.65rem] font-bold uppercase tracking-[0.1em] text-accent"
         >
-          &larr; ApexGarage
-        </Link>
+          &larr; Back
+        </button>
 
         <h1 className="mt-4 font-bebas text-4xl leading-none tracking-[0.01em] uppercase">
           Privacy Policy
