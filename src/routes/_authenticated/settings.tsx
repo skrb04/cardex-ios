@@ -23,6 +23,8 @@ import { cn } from "@/lib/utils";
 import { useOnboardingTour } from "@/components/OnboardingTour";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  validateSearch: (search: Record<string, unknown>): { section?: "requests" } =>
+    search["section"] === "requests" ? { section: "requests" } : {},
   head: () => ({
     meta: [
       { title: "Settings — ApexGarage" },
@@ -54,6 +56,7 @@ function SettingsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { start: startTour } = useOnboardingTour();
+  const { section } = Route.useSearch();
 
   const account = useQuery({
     queryKey: ["account"],
@@ -154,6 +157,7 @@ function SettingsPage() {
           empty="No one is waiting on you."
           showActions
           collapsible
+          defaultOpen={section === "requests"}
         />
         <FriendList
           title="Friends"
@@ -526,23 +530,31 @@ function FriendList({
   empty,
   showActions = false,
   collapsible = false,
+  defaultOpen = false,
 }: {
   title: string;
   rows: FriendRow[];
   empty: string;
   showActions?: boolean;
   collapsible?: boolean;
+  /** Opens (and scrolls into view) on mount — used to deep-link here from a friend-request notification. */
+  defaultOpen?: boolean;
 }) {
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const openRef = useRef(open);
   openRef.current = open;
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return () => {
       if (openRef.current) setOpen(false);
     };
   }, []);
+
+  useEffect(() => {
+    if (defaultOpen) containerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [defaultOpen]);
 
   const respond = useMutation({
     mutationFn: async (vars: { friendId: string; accept: boolean }) => {
@@ -561,7 +573,7 @@ function FriendList({
   });
 
   return (
-    <div className="tech-panel px-[14px] py-3">
+    <div ref={containerRef} className="tech-panel px-[14px] py-3">
       {collapsible ? (
         <button
           type="button"
