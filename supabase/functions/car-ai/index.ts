@@ -42,7 +42,7 @@ import { matchKnownCar } from "../_shared/lib/carKnowledge.ts";
 // Apple Developer account), so every user shares one interim monthly cap,
 // sized to the planned Pro allowance. This just guards against runaway
 // OpenAI cost until per-user tier limits can be looked up here instead.
-const MONTHLY_SCAN_LIMIT = 50;
+const MONTHLY_SCAN_LIMIT = 100;
 
 const IdentifyBody = z.object({
   action: z.literal("identify"),

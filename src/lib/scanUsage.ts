@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 // Kept in sync by hand with MONTHLY_SCAN_LIMIT in
 // supabase/functions/car-ai/index.ts — the edge function is the source of
 // truth for enforcement, this is just what the UI displays.
-export const MONTHLY_SCAN_LIMIT = 50;
+export const MONTHLY_SCAN_LIMIT = 100;
 
 export interface ScanUsage {
   used: number;
