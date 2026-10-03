@@ -81,5 +81,7 @@
 	<string>ApexGarage uses your camera to scan and identify cars you spot.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>ApexGarage saves the photos you scan to your library when you choose to.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>ApexGarage can use photos from your library when identifying a car you've already photographed.</string>
 </dict>
 </plist>
