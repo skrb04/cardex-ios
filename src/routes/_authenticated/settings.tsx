@@ -25,6 +25,11 @@ import { cn } from "@/lib/utils";
 import { useOnboardingTour } from "@/components/OnboardingTour";
 import { goBack } from "@/lib/smartBack";
 
+// The web deployment of this same app -- the one real address that works
+// from any device or messaging app, unlike window.location.origin which
+// inside the native shell is the meaningless `capacitor://localhost`.
+const PUBLIC_WEB_ORIGIN = "https://cardex-ios.vercel.app";
+
 export const Route = createFileRoute("/_authenticated/settings")({
   validateSearch: (search: Record<string, unknown>): { section?: "requests" } =>
     search["section"] === "requests" ? { section: "requests" } : {},
@@ -92,8 +97,12 @@ function SettingsPage() {
   const friendCode = account.data?.friendCode ?? "";
   const inviteUrl = useMemo(() => {
     if (!friendCode) return "";
-    const origin = typeof window === "undefined" ? "" : window.location.origin;
-    return `${origin}/auth?mode=signup&friend=${friendCode}`;
+    // Always the public web origin, never window.location.origin -- inside
+    // the native app that's `capacitor://localhost`, a real address only
+    // inside this app's own WebView and not something Messages/Mail can
+    // open at all. This link is meant for someone else to tap, so it has to
+    // be a real address regardless of what device or app sent it.
+    return `${PUBLIC_WEB_ORIGIN}/auth?mode=signup&friend=${friendCode}`;
   }, [friendCode]);
 
   const [qr, setQr] = useState<string | null>(null);
