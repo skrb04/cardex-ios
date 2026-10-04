@@ -3,6 +3,10 @@ dist
 .tanstack
 *.local
 
+# Repo uses bun.lock; npm install (no bun on this machine) regenerates this
+# every time, so it's never meant to be committed.
+package-lock.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
