@@ -47,3 +47,32 @@ export function consumeJustSignedUp(): boolean {
     return false;
   }
 }
+
+const PENDING_FRIEND_CODE_KEY = "apexgarage:pending-friend-code";
+
+/**
+ * Remembers a friend code picked up from an invite link at signup time, same
+ * localStorage-bridge reasoning as markJustSignedUp -- a signup that requires
+ * email confirmation only actually gets a session later, via a completely
+ * separate deep link that carries no query params of its own.
+ */
+export function markPendingFriendCode(code: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PENDING_FRIEND_CODE_KEY, code);
+  } catch {
+    // best-effort — worst case this invite's friend code never gets applied
+  }
+}
+
+/** Reads and clears the pending friend code in one step, so it's only ever applied once. */
+export function consumePendingFriendCode(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const value = window.localStorage.getItem(PENDING_FRIEND_CODE_KEY);
+    window.localStorage.removeItem(PENDING_FRIEND_CODE_KEY);
+    return value;
+  } catch {
+    return null;
+  }
+}

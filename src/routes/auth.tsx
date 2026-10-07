@@ -5,11 +5,14 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { AUTH_CALLBACK_URL } from "@/lib/authDeepLink";
-import { markJustSignedUp } from "@/lib/onboarding";
+import { markJustSignedUp, markPendingFriendCode } from "@/lib/onboarding";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    mode: search["mode"] === "signup" ? ("signup" as const) : ("signin" as const),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { mode: "signup" | "signin"; friend?: string } => ({
+    mode: search["mode"] === "signup" ? "signup" : "signin",
+    ...(typeof search["friend"] === "string" ? { friend: search["friend"] } : {}),
   }),
   head: () => ({
     meta: [
@@ -31,7 +34,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { mode: initialMode } = Route.useSearch();
+  const { mode: initialMode, friend } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -82,6 +85,7 @@ function AuthPage() {
         });
         if (error) throw error;
         markJustSignedUp();
+        if (friend) markPendingFriendCode(friend);
         if (!data.session) {
           setCheckEmail(true);
           return;

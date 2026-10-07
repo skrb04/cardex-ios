@@ -1,12 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, Link, createRootRouteWithContext, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { attachAuthDeepLinkListener } from "@/lib/authDeepLink";
 import { ClanThemeProvider } from "@/lib/clanTheme";
 import { CLANS_ENABLED } from "@/lib/featureFlags";
+import { consumePendingFriendCode } from "@/lib/onboarding";
 import { attachPushListeners, ensurePushRegistered, unregisterPush } from "@/lib/pushNotifications";
 
 function NotFoundComponent() {
@@ -99,7 +101,18 @@ function RootComponent() {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
-      if (event === "SIGNED_IN") void ensurePushRegistered();
+      if (event === "SIGNED_IN") {
+        void ensurePushRegistered();
+        // Bridges a friend code from an invite link across however long it
+        // takes this signup to actually get a session -- immediately, or
+        // later via the separate email-confirmation deep link.
+        const friendCode = consumePendingFriendCode();
+        if (friendCode) {
+          void supabase.rpc("add_friend_by_code", { _code: friendCode }).then(({ error }) => {
+            if (!error) toast.success("Friend request sent!");
+          });
+        }
+      }
       if (event === "SIGNED_OUT") void unregisterPush();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
@@ -117,7 +130,10 @@ function RootComponent() {
   // URL instead of loading it as a page, so it never reaches supabase-js's
   // usual on-page-load parsing -- finish the sign-in by hand and land on Scan.
   useEffect(() => {
-    return attachAuthDeepLinkListener(() => window.location.assign("/scan"));
+    return attachAuthDeepLinkListener(
+      () => window.location.assign("/scan"),
+      (path) => window.location.assign(path),
+    );
   }, []);
 
   return (

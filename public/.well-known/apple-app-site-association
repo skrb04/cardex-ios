@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["DPUS8R38T7.com.apexgarage.app"],
+        "components": [
+          {
+            "/": "/auth",
+            "comment": "Friend-invite links open the app's signup screen directly when it's installed"
+          }
+        ]
+      }
+    ]
+  }
+}
