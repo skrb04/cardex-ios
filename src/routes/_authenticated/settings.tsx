@@ -432,7 +432,10 @@ function FriendCodeSection({
     const message = `Add me on ApexGarage — my friend code is ${code}. ${inviteUrl}`;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: "ApexGarage friend code", text: message, url: inviteUrl });
+        // `message` already has inviteUrl in it -- also passing `url` makes
+        // iOS treat it as a second, separate shareable item, which is what
+        // was showing up as a duplicate link card under the text bubble.
+        await navigator.share({ title: "ApexGarage friend code", text: message });
         return;
       } catch {
         // user dismissed the share sheet
