@@ -14,5 +14,14 @@ class NonBouncingViewController: CAPBridgeViewController {
         webView?.scrollView.bounces = false
         webView?.scrollView.alwaysBounceVertical = false
         webView?.scrollView.alwaysBounceHorizontal = false
+
+        // A third-party app's WKWebView isn't visible to Safari's Web
+        // Inspector at all unless it opts in -- unlike Safari's own tabs,
+        // which always are. Without this, "Develop > (device) > ApexGarage"
+        // just never appears, no matter how correctly Web Inspector is
+        // enabled on the phone or the Mac.
+        if #available(iOS 16.4, *) {
+            webView?.isInspectable = true
+        }
     }
 }

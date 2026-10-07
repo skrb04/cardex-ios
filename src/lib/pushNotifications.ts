@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications, type ActionPerformed, type Token } from "@capacitor/push-notifications";
+import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 
@@ -34,10 +35,18 @@ export function attachPushListeners(onOpenLink: (link: string) => void): () => v
   if (!Capacitor.isNativePlatform()) return () => {};
 
   const registration = PushNotifications.addListener("registration", (token: Token) => {
-    void supabase.rpc("register_push_token", { _token: token.value, _platform: "ios" });
+    void supabase
+      .rpc("register_push_token", { _token: token.value, _platform: "ios" })
+      .then(({ error }) => {
+        if (error) {
+          console.error("[push] register_push_token failed", error);
+          toast.error("Push setup failed", { description: error.message });
+        }
+      });
   });
   const registrationError = PushNotifications.addListener("registrationError", (error) => {
     console.error("[push] registration error", error);
+    toast.error("Push registration failed", { description: error.error });
   });
   const actionPerformed = PushNotifications.addListener(
     "pushNotificationActionPerformed",
