@@ -52,6 +52,13 @@ const config: CapacitorConfig = {
       style: "DARK",
       backgroundColor: "#000000",
     },
+    // Without this, iOS silently drops incoming pushes whenever the app is
+    // already open on screen -- the OS only auto-shows a banner for a
+    // backgrounded/closed app, and nothing here was telling it to display
+    // one for a foregrounded app too.
+    PushNotifications: {
+      presentationOptions: ["badge", "sound", "alert"],
+    },
   },
 };
 
