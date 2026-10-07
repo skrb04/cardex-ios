@@ -27,8 +27,10 @@ import { PUBLIC_WEB_ORIGIN } from "@/lib/authDeepLink";
 import { goBack } from "@/lib/smartBack";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  validateSearch: (search: Record<string, unknown>): { section?: "requests" } =>
-    search["section"] === "requests" ? { section: "requests" } : {},
+  validateSearch: (search: Record<string, unknown>): { section?: "requests"; friend?: string } => ({
+    ...(search["section"] === "requests" ? { section: "requests" as const } : {}),
+    ...(typeof search["friend"] === "string" ? { friend: search["friend"] } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Settings — ApexGarage" },
@@ -60,7 +62,7 @@ function SettingsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { start: startTour } = useOnboardingTour();
-  const { section } = Route.useSearch();
+  const { section, friend: pendingFriendCode } = Route.useSearch();
 
   const account = useQuery({
     queryKey: ["account"],
@@ -144,6 +146,20 @@ function SettingsPage() {
           Your account, your friend code, and the spotters you swap cards with.
         </p>
       </header>
+
+      {pendingFriendCode && (
+        <PendingFriendInviteBanner
+          code={pendingFriendCode}
+          onDone={() => {
+            void queryClient.invalidateQueries({ queryKey: ["friends"] });
+            void router.navigate({
+              to: "/settings",
+              search: { section: "requests" },
+              replace: true,
+            });
+          }}
+        />
+      )}
 
       <EmailSection
         email={account.data?.email ?? ""}
@@ -491,6 +507,71 @@ function FriendCodeSection({
         <Share2 className="size-[13px]" strokeWidth={2.2} aria-hidden="true" />
         Share via text or link
       </button>
+    </section>
+  );
+}
+
+const FRIEND_REQUEST_OUTCOME_MESSAGES: Record<string, string> = {
+  requested: "Request sent to",
+  accepted: "You and",
+  already_friends: "already your friend —",
+  already_pending: "Still waiting on",
+};
+
+/**
+ * Shown when a spotter taps someone else's invite link while already signed
+ * in -- that link skips straight past the signup form (see auth.tsx), so
+ * this is the one place that still actually confirms before spending the
+ * code, rather than silently adding a friend with no acknowledgement at all.
+ */
+function PendingFriendInviteBanner({ code, onDone }: { code: string; onDone: () => void }) {
+  const add = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc("add_friend_by_code", { _code: code });
+      if (error) throw new Error(error.message);
+      const row = (data ?? [])[0];
+      return { outcome: row?.outcome ?? "requested", name: row?.friend_name ?? "that spotter" };
+    },
+    onSuccess: ({ outcome, name }) => {
+      const prefix = FRIEND_REQUEST_OUTCOME_MESSAGES[outcome] ?? "Request sent to";
+      toast.success(
+        outcome === "accepted" ? `${prefix} ${name} are now friends` : `${prefix} ${name}`,
+      );
+      onDone();
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+      onDone();
+    },
+  });
+
+  return (
+    <section className="tech-panel mt-[10px] border-primary/50 px-[14px] py-3">
+      <h2 className="font-data text-[0.65625rem] font-bold tracking-[0.1em] text-primary uppercase">
+        Friend invite
+      </h2>
+      <p className="mt-1 font-data text-[0.6875rem] text-[#C8C4D9]">
+        You followed an invite link with friend code{" "}
+        <strong className="text-foreground">{code}</strong>. Add them?
+      </p>
+      <div className="mt-[9px] flex gap-2">
+        <button
+          type="button"
+          onClick={() => add.mutate()}
+          disabled={add.isPending}
+          className="flex-1 rounded-[8px] bg-primary py-2.5 font-data text-[0.59375rem] font-bold tracking-[0.06em] text-primary-foreground uppercase disabled:opacity-60"
+        >
+          {add.isPending ? "Adding…" : "Add friend"}
+        </button>
+        <button
+          type="button"
+          onClick={onDone}
+          disabled={add.isPending}
+          className="flex-1 rounded-[8px] bg-[#201D2A] py-2.5 font-data text-[0.59375rem] font-bold tracking-[0.06em] text-foreground uppercase disabled:opacity-60"
+        >
+          Not now
+        </button>
+      </div>
     </section>
   );
 }

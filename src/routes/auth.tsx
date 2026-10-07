@@ -44,12 +44,18 @@ function AuthPage() {
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        navigate({ to: "/scan" });
+      if (!session || (event !== "SIGNED_IN" && event !== "INITIAL_SESSION")) return;
+      // Already signed in and tapped someone else's invite link -- confirm
+      // adding them on Settings instead of silently dropping the code (the
+      // signup flow below only ever applies it to a *new* account).
+      if (friend) {
+        navigate({ to: "/settings", search: { section: "requests", friend } });
+        return;
       }
+      navigate({ to: "/scan" });
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, friend]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
