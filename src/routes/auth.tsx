@@ -7,12 +7,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { AUTH_CALLBACK_URL } from "@/lib/authDeepLink";
 import { markJustSignedUp, markPendingFriendCode } from "@/lib/onboarding";
 
-/** Mirrors the minimum length + character-variety rule set on the Supabase
- * Auth project itself (Authentication -> Providers -> Email) -- kept here too
- * so a weak password gets caught with a clear message before round-tripping
- * to the server, not just whatever generic error Auth itself would return. */
-const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
-const PASSWORD_HINT = "At least 8 characters, with a letter and a number";
+/** Must mirror the minimum length + character-variety rule set on the
+ * Supabase Auth project itself (Authentication -> Sign In / Providers ->
+ * Email -> Password requirements) -- kept here too so a weak password gets
+ * caught with a clear message before round-tripping to the server, instead
+ * of a generic rejection from Auth after passing a weaker client check. */
+const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const PASSWORD_HINT = "At least 8 characters, with uppercase, lowercase, a number, and a symbol";
+
+/** Must match Authentication -> Sign In / Providers -> Email -> "Email OTP
+ * length" on the Supabase project -- the code itself is generated server
+ * side, so this is purely about not capping the input shorter than whatever
+ * Supabase actually sends. */
+const TWO_FACTOR_CODE_LENGTH = 8;
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (
@@ -225,7 +232,8 @@ function AuthPage() {
           Enter your code
         </h1>
         <p className="relative mt-3 text-sm text-muted-foreground">
-          Two-step verification is on for this account. We sent a 6-digit code to {email}.
+          Two-step verification is on for this account. We sent a {TWO_FACTOR_CODE_LENGTH}-digit
+          code to {email}.
         </p>
         <form onSubmit={handleVerifyTwoFactor} className="relative mt-[22px] space-y-[15px]">
           <input
@@ -233,16 +241,16 @@ function AuthPage() {
             inputMode="numeric"
             autoComplete="one-time-code"
             required
-            minLength={6}
-            maxLength={6}
-            placeholder="000000"
+            minLength={TWO_FACTOR_CODE_LENGTH}
+            maxLength={TWO_FACTOR_CODE_LENGTH}
+            placeholder={"0".repeat(TWO_FACTOR_CODE_LENGTH)}
             value={twoFactorCode}
             onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, ""))}
             className="h-[46px] w-full rounded-[10px] border border-[#2A2735] bg-[#131119] px-4 text-center font-data text-lg tracking-[0.3em] outline-none focus:border-primary"
           />
           <button
             type="submit"
-            disabled={busy || twoFactorCode.length < 6}
+            disabled={busy || twoFactorCode.length < TWO_FACTOR_CODE_LENGTH}
             className="tech-panel flex w-full items-center justify-center border-primary bg-primary p-[14px] font-bebas text-lg tracking-[0.06em] text-primary-foreground uppercase shadow-[0_0_24px_-6px_var(--primary)] disabled:opacity-60"
           >
             {busy ? "Verifying…" : "Verify"}
