@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Copy,
   HelpCircle,
+  KeyRound,
   LogOut,
   Mail,
   Share2,
@@ -71,14 +72,16 @@ function SettingsPage() {
       if (userError || !userData.user) throw userError ?? new Error("Not signed in");
       const { data: profile, error } = await supabase
         .from("profiles")
-        .select("id, display_name, friend_code")
+        .select("id, display_name, friend_code, two_factor_enabled")
         .eq("id", userData.user.id)
         .maybeSingle();
       if (error) throw error;
       return {
+        userId: userData.user.id,
         email: userData.user.email ?? "",
         displayName: profile?.display_name ?? "",
         friendCode: profile?.friend_code ?? "",
+        twoFactorEnabled: profile?.two_factor_enabled ?? false,
       };
     },
   });
@@ -165,6 +168,13 @@ function SettingsPage() {
         email={account.data?.email ?? ""}
         loading={account.isLoading}
         onSaved={() => queryClient.invalidateQueries({ queryKey: ["account"] })}
+      />
+
+      <TwoFactorSection
+        userId={account.data?.userId ?? ""}
+        enabled={account.data?.twoFactorEnabled ?? false}
+        loading={account.isLoading}
+        onChanged={() => queryClient.invalidateQueries({ queryKey: ["account"] })}
       />
 
       <FriendCodeSection code={friendCode} inviteUrl={inviteUrl} qr={qr} />
@@ -418,6 +428,61 @@ function EmailSection({
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+function TwoFactorSection({
+  userId,
+  enabled,
+  loading,
+  onChanged,
+}: {
+  userId: string;
+  enabled: boolean;
+  loading: boolean;
+  onChanged: () => void;
+}) {
+  const toggle = useMutation({
+    mutationFn: async (next: boolean) => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ two_factor_enabled: next })
+        .eq("id", userId);
+      if (error) throw new Error(error.message);
+      return next;
+    },
+    onSuccess: (next) => {
+      toast.success(next ? "Two-step verification is on" : "Two-step verification is off");
+      onChanged();
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  return (
+    <section className="tech-panel mt-[10px] px-[14px] py-3">
+      <div className="flex items-center gap-2.5">
+        <KeyRound className="size-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-bebas text-base leading-none tracking-[0.02em] uppercase">
+            Two-step verification
+          </h2>
+          <p className="mt-1 font-data text-[0.5625rem] text-[#9C97B5]">
+            When on, signing in also needs a one-time code sent to your email.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => toggle.mutate(!enabled)}
+        disabled={loading || toggle.isPending || !userId}
+        className={cn(
+          "mt-3 flex w-full items-center justify-center gap-2 rounded-[8px] py-2.5 font-data text-[0.59375rem] font-bold tracking-[0.06em] uppercase disabled:opacity-60",
+          enabled ? "border border-[#2A2735] text-[#9C97B5]" : "bg-primary text-primary-foreground",
+        )}
+      >
+        {toggle.isPending ? "Saving…" : enabled ? "Turn off" : "Turn on"}
+      </button>
     </section>
   );
 }

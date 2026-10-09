@@ -537,18 +537,21 @@ export type Database = {
           display_name: string | null;
           friend_code: string;
           id: string;
+          two_factor_enabled: boolean;
         };
         Insert: {
           created_at?: string;
           display_name?: string | null;
           friend_code: string;
           id: string;
+          two_factor_enabled?: boolean;
         };
         Update: {
           created_at?: string;
           display_name?: string | null;
           friend_code?: string;
           id?: string;
+          two_factor_enabled?: boolean;
         };
         Relationships: [];
       };
