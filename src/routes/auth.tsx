@@ -235,6 +235,9 @@ function AuthPage() {
           Two-step verification is on for this account. We sent a {TWO_FACTOR_CODE_LENGTH}-digit
           code to {email}.
         </p>
+        <p className="relative mt-2 text-[0.6875rem] text-[#7A7590]">
+          Don't see it? Check your junk or spam folder.
+        </p>
         <form onSubmit={handleVerifyTwoFactor} className="relative mt-[22px] space-y-[15px]">
           <input
             type="text"
