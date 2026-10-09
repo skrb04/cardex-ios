@@ -44,7 +44,10 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchShowDuration: 1200,
-      backgroundColor: "#000000",
+      // Matches the Splash.imageset artwork's own background and the web
+      // app's --background CSS var -- plain #000000 showed a faint seam
+      // around the splash mark since the artwork isn't pure black itself.
+      backgroundColor: "#0b0b0e",
       showSpinner: false,
       androidScaleType: "CENTER_CROP",
     },
