@@ -115,7 +115,16 @@ Deno.serve(async (req) => {
         if (res.ok) {
           sent += 1;
         } else if (res.status === 400 || res.status === 410) {
-          // BadDeviceToken / Unregistered — Apple's own signal the token is dead.
+          // Usually BadDeviceToken / Unregistered (Apple's signal the token is
+          // dead) -- but logging the body too, since a handful of other 400s
+          // (BadTopic, DeviceTokenNotForTopic, ExpiredProviderToken) land here
+          // as well and silently pruning those would hide a real config bug
+          // behind what looks like routine dead-token cleanup.
+          console.error(
+            "[send-push] APNs rejected token, pruning",
+            res.status,
+            await res.text().catch(() => ""),
+          );
           staleIds.push(row.id);
         } else {
           console.error("[send-push] APNs error", res.status, await res.text().catch(() => ""));
