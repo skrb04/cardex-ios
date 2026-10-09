@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Camera, Grid3x3, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { AppSplash } from "@/components/AppSplash";
 import { RARITY_ORDER, RARITY_META, type Rarity } from "@/lib/carCatalog";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -27,13 +28,22 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const navigate = useNavigate();
-  const [returning, setReturning] = useState(false);
+  // Starts in "checking" rather than assuming signed-out, so a returning
+  // spotter never sees this page's marketing content and sign-up buttons
+  // flash on screen for a frame before the redirect to /scan kicks in --
+  // the session check is async, but there's no reason the loading state
+  // itself has to wait for it.
+  const [status, setStatus] = useState<"checking" | "guest" | "returning">("checking");
 
   useEffect(() => {
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
-      if (!active || !data.session) return;
-      setReturning(true);
+      if (!active) return;
+      if (!data.session) {
+        setStatus("guest");
+        return;
+      }
+      setStatus("returning");
       navigate({ to: "/scan", replace: true });
     });
     return () => {
@@ -41,14 +51,8 @@ function Landing() {
     };
   }, [navigate]);
 
-  if (returning) {
-    return (
-      <main className="screen-noise tech-grid mx-auto flex min-h-screen w-full max-w-lg items-center justify-center px-5">
-        <p className="font-data text-[0.65rem] font-bold uppercase text-muted-foreground">
-          Loading ApexGarage…
-        </p>
-      </main>
-    );
+  if (status !== "guest") {
+    return <AppSplash />;
   }
 
   return (

@@ -3,6 +3,7 @@ import { Outlet, Link, createRootRouteWithContext, useRouter } from "@tanstack/r
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { AppSplash } from "@/components/AppSplash";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { attachAuthDeepLinkListener } from "@/lib/authDeepLink";
@@ -73,20 +74,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
-
-function AppSplash() {
-  return (
-    <div className="app-splash" aria-hidden="true">
-      <img src="/icons/icon-192.png" alt="" width={192} height={192} />
-      <p className="font-display text-2xl font-bold uppercase italic">
-        ApexGarage<span className="text-primary">.</span>
-      </p>
-      <p className="font-data text-[0.62rem] font-bold uppercase text-muted-foreground">
-        Booting collection
-      </p>
-    </div>
-  );
-}
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
