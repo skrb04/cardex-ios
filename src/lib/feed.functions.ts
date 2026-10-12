@@ -33,8 +33,6 @@ export interface FeedCar {
   photoUrls: string[];
   photoCount: number;
   spottedAt: string;
-  /** Short note the card's owner wrote under their name. */
-  ownerComment: string | null;
 }
 
 export type FeaturedCar = FeedCar & { reason: string };
@@ -266,9 +264,6 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
       drivetrain: row.drivetrain,
       keepNames: true,
     });
-    const priced = row as unknown as {
-      cotd_comment?: string | null;
-    };
     return {
       id: row.id,
       ownerId: row.user_id,
@@ -279,7 +274,6 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
       photoUrls,
       photoCount: mine.length || (row.photo_path ? 1 : 0),
       spottedAt: row.last_spotted_at,
-      ownerComment: priced.cotd_comment ?? null,
     };
   });
 
@@ -423,7 +417,6 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
         photoUrls,
         photoCount: Number(row.photo_count ?? 0),
         spottedAt: row.last_spotted_at,
-        ownerComment: (row as { cotd_comment?: string | null }).cotd_comment ?? null,
       };
     });
 
@@ -569,7 +562,6 @@ export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
       photoUrls,
       photoCount: Number(row.photo_count ?? 0),
       spottedAt: row.last_spotted_at,
-      ownerComment: (row as { cotd_comment?: string | null }).cotd_comment ?? null,
     };
   });
 
@@ -642,26 +634,4 @@ export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
     .sort((a, b) => b.points - a.points || b.cars - a.cars || a.name.localeCompare(b.name));
 
   return { clanName, carOfTheDay, catchers };
-}
-
-const setCarCommentInput = z.object({ spotId: z.string().uuid(), comment: z.string().max(240) });
-
-/**
- * The owner's short comment shown under their name on their Car of the Day card.
- * Only the card's owner can write it.
- */
-export async function setCarComment(input: {
-  spotId: string;
-  comment: string;
-}): Promise<{ ok: true; comment: string | null }> {
-  const data = setCarCommentInput.parse(input);
-  const userId = await requireUserId();
-  const comment = data.comment.trim();
-  const { error } = await supabase
-    .from("spots")
-    .update({ cotd_comment: comment ? comment : null } as never)
-    .eq("user_id", userId)
-    .eq("id", data.spotId);
-  if (error) throw new Error(error.message);
-  return { ok: true, comment: comment || null };
 }

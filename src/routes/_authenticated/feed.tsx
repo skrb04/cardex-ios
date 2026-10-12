@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   ChevronDown,
   ChevronUp,
   Crown,
-  MessageSquare,
   Settings,
   Shield,
   Trophy,
@@ -13,18 +12,14 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { NotificationBell } from "@/components/NotificationBell";
-import { ReactionBar } from "@/components/ReactionBar";
 import { SpotterProfileSheet } from "@/components/SpotterProfileSheet";
 import { RarityBadge } from "@/components/StatCard";
-import { supabase } from "@/integrations/supabase/client";
-import { useReactions } from "@/lib/reactions";
 import { carLabel } from "@/lib/carCatalog";
 import { announceCarOfTheDay } from "@/lib/notifications";
-import { getClanDaily, getFeed, setCarComment, type FeaturedCar } from "@/lib/feed.functions";
+import { getClanDaily, getFeed, type FeaturedCar } from "@/lib/feed.functions";
 import { CLANS_ENABLED } from "@/lib/featureFlags";
 import { useLocalDay } from "@/lib/useLocalDay";
 
@@ -109,14 +104,6 @@ function FeedPage() {
       if (created) void notifyQueryClient.invalidateQueries({ queryKey: ["notifications"] });
     });
   }, [friendPick, notifyQueryClient]);
-
-  // Emoji reactions on the Car of the Day card (both tabs).
-  const [meId, setMeId] = useState<string | null>(null);
-  useEffect(() => {
-    void supabase.auth.getUser().then(({ data: user }) => setMeId(user.user?.id ?? null));
-  }, []);
-  const featuredIds = featured ? [featured.id] : [];
-  const reactions = useReactions("spot", featuredIds, meId);
 
   const loadingFeatured =
     tab === "friends" ? feedQuery.isLoading : clanQuery.isLoading && !clanPick;
@@ -218,7 +205,6 @@ function FeedPage() {
             <FeaturedPanel
               featured={featured}
               badge={tab === "friends" ? "Today's pick" : "Clan pick"}
-              ownerCommentEditor={tab === "friends"}
             />
           </Link>
         ) : tab === "friends" ? (
@@ -269,14 +255,6 @@ function FeedPage() {
             ) : null}
           </div>
         )}
-
-        {featured ? (
-          <ReactionBar
-            className="mt-3"
-            groups={reactions.groupsFor(featured.id)}
-            onToggle={(emoji, mine) => reactions.toggle(featured.id, emoji, mine)}
-          />
-        ) : null}
       </section>
 
       {tab === "friends" ? (
@@ -500,15 +478,7 @@ function FeedPage() {
   );
 }
 
-function FeaturedPanel({
-  featured,
-  badge,
-  ownerCommentEditor = false,
-}: {
-  featured: FeaturedCar;
-  badge: string;
-  ownerCommentEditor?: boolean;
-}) {
+function FeaturedPanel({ featured, badge }: { featured: FeaturedCar; badge: string }) {
   return (
     <article className="tech-panel mt-4 overflow-hidden rounded-[2rem]">
       <div className="relative h-56 w-full">
@@ -544,116 +514,7 @@ function FeaturedPanel({
           Photo by{" "}
           <span className="text-accent">{featured.isMine ? "you" : featured.ownerName}</span>
         </p>
-        {ownerCommentEditor ? (
-          <OwnerComment
-            spotId={featured.id}
-            isMine={featured.isMine}
-            ownerName={featured.isMine ? "you" : featured.ownerName}
-            comment={featured.ownerComment}
-          />
-        ) : featured.ownerComment ? (
-          <p className="mt-2 border-l-2 border-accent pl-3 text-sm italic text-foreground">
-            &ldquo;{featured.ownerComment}&rdquo;
-          </p>
-        ) : null}
       </div>
     </article>
-  );
-}
-
-/** The owner's short note under their name on the Car of the Day card. */
-function OwnerComment({
-  spotId,
-  isMine,
-  ownerName,
-  comment,
-}: {
-  spotId: string;
-  isMine: boolean;
-  ownerName: string;
-  comment: string | null;
-}) {
-  const queryClient = useQueryClient();
-  const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(comment ?? "");
-
-  const mutation = useMutation({
-    mutationFn: (value: string) => setCarComment({ spotId, comment: value }),
-    onSuccess: () => {
-      setEditing(false);
-      toast.success("Comment saved");
-      queryClient.invalidateQueries({ queryKey: ["feed"] });
-      queryClient.invalidateQueries({ queryKey: ["clan-daily"] });
-    },
-    onError: (error: Error) => toast.error(error.message || "Could not save that comment"),
-  });
-
-  if (!isMine) {
-    if (!comment) return null;
-    return (
-      <p className="mt-2 border-l-2 border-accent pl-3 text-sm italic text-foreground">
-        &ldquo;{comment}&rdquo;
-      </p>
-    );
-  }
-
-  if (editing) {
-    return (
-      <div className="mt-2">
-        <label htmlFor="cotd-comment" className="sr-only">
-          Your comment
-        </label>
-        <textarea
-          id="cotd-comment"
-          value={text}
-          maxLength={240}
-          rows={3}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Say something about this catch…"
-          className="w-full border border-border bg-secondary px-3 py-2 text-sm outline-none focus:border-primary"
-        />
-        <div className="mt-2 flex gap-2">
-          <button
-            type="button"
-            onClick={() => mutation.mutate(text)}
-            disabled={mutation.isPending}
-            className="tech-button flex-1 border border-primary bg-primary/15 px-4 py-2.5 font-data text-[0.65rem] font-bold uppercase tracking-widest text-primary disabled:opacity-60"
-          >
-            {mutation.isPending ? "Saving…" : "Save comment"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setText(comment ?? "");
-              setEditing(false);
-            }}
-            className="tech-button border border-border px-4 py-2.5 font-data text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground"
-          >
-            Cancel
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-2">
-      {comment ? (
-        <p className="border-l-2 border-primary pl-3 text-sm italic text-foreground">
-          &ldquo;{comment}&rdquo;
-        </p>
-      ) : null}
-      <button
-        type="button"
-        onClick={() => {
-          setText(comment ?? "");
-          setEditing(true);
-        }}
-        className="tech-button mt-2 inline-flex items-center gap-1.5 border border-border px-3 py-2 font-data text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
-      >
-        <MessageSquare className="size-3.5" aria-hidden="true" />
-        {comment ? "Edit your comment" : `Add a comment as ${ownerName}`}
-      </button>
-    </div>
   );
 }
