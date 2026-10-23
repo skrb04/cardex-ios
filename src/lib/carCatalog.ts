@@ -888,7 +888,13 @@ export function buildCarSpec(input: {
       year,
       color: color || undefined,
       mods: mods || undefined,
-      rarity: spec.rarity,
+      // A saved spot's rarity is frozen at catch time (and is what every
+      // points total elsewhere, including the server-side profile RPC,
+      // actually sums) -- recomputing it from whichever way the catalog
+      // happens to classify that make/model *today* silently drifts the
+      // displayed rarity (and points) away from the stored one the moment
+      // the catalog's own tiering changes after the catch.
+      rarity: isRarity(input.rarity) ? input.rarity : spec.rarity,
       hp: spec.hp,
       zeroToSixty: spec.zeroToSixty,
       topSpeed: spec.topSpeed,
@@ -909,6 +915,7 @@ export function buildCarSpec(input: {
       year,
       color: color || undefined,
       mods: mods || undefined,
+      rarity: isRarity(input.rarity) ? input.rarity : catalogHit.rarity,
       statsSource: "database",
       registryVerified: input.registryVerified ?? true,
       wheels: resolveWheels(catalogHit.make, catalogHit.model, input.year ?? null, catalogHit.hp),
