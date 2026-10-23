@@ -50,7 +50,7 @@ function SharedCarDetail() {
 
   if (isLoading) {
     return (
-      <main className="mx-auto w-full max-w-md px-4 pb-28 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <main className="mx-auto w-full max-w-md px-4 pb-28 pt-7">
         <p className="font-data text-xs text-muted-foreground">Loading card…</p>
       </main>
     );
@@ -58,7 +58,7 @@ function SharedCarDetail() {
 
   if (!data) {
     return (
-      <main className="mx-auto w-full max-w-md px-4 pb-28 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <main className="mx-auto w-full max-w-md px-4 pb-28 pt-7">
         <h1 className="font-display text-2xl font-bold uppercase">Card unavailable</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           This card doesn&apos;t exist anymore or the link is wrong.
@@ -83,7 +83,7 @@ function SharedCarDetail() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 pb-28 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+    <main className="mx-auto w-full max-w-md px-4 pb-28 pt-7">
       <button
         type="button"
         onClick={() => goBack(router, () => router.navigate({ to: "/feed" }))}
