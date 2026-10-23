@@ -107,11 +107,22 @@ function RootComponent() {
   }, [router, queryClient]);
 
   // Native push: register this device on launch if already signed in, and
-  // open whatever the notification links to when a spotter taps one.
+  // open whatever the notification links to when a spotter taps one. This
+  // has to be a client-side router navigation, not window.location.assign --
+  // tapping a notification from the lock screen cold-launches the app, and a
+  // hard reload fired that early can collide with Capacitor's own native
+  // bridge still wiring itself up, leaving the WebView stuck on a blank
+  // (here, effectively black) screen instead of ever finishing the load.
   useEffect(() => {
     void ensurePushRegistered();
-    return attachPushListeners((link) => window.location.assign(link));
-  }, []);
+    return attachPushListeners((link) => {
+      const [pathname, search] = link.split("?");
+      void router.navigate({
+        to: pathname,
+        search: search ? Object.fromEntries(new URLSearchParams(search)) : undefined,
+      } as never);
+    });
+  }, [router]);
 
   // Tapping the email confirmation link hands the app a com.apexgarage.app://
   // URL instead of loading it as a page, so it never reaches supabase-js's
