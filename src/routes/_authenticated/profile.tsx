@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Copy, Pencil, Trophy } from "lucide-react";
+import { Check, Copy, Pencil, Trophy } from "lucide-react";
 
 import { getSpotterProfile } from "@/lib/profile.functions";
 import { requireUserId } from "@/lib/authUser";
 import { supabase } from "@/integrations/supabase/client";
-import { goBack } from "@/lib/smartBack";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -29,7 +28,6 @@ export const Route = createFileRoute("/_authenticated/profile")({
 
 function ProfilePage() {
   const queryClient = useQueryClient();
-  const router = useRouter();
 
   const me = useQuery({
     queryKey: ["profile", "me"],
@@ -97,21 +95,13 @@ function ProfilePage() {
 
   return (
     <main className="px-4 pt-7 pb-28">
-      <button
-        type="button"
-        onClick={() => goBack(router, () => router.navigate({ to: "/feed" }))}
-        className="inline-flex items-center gap-1.5 font-data text-xs font-bold uppercase tracking-widest text-accent"
-      >
-        <ArrowLeft className="size-3.5" aria-hidden="true" /> Back
-      </button>
-
       {me.isLoading ? (
-        <div className="tech-panel mt-5 h-40 animate-pulse" />
+        <div className="tech-panel h-40 animate-pulse" />
       ) : !profile ? (
-        <p className="mt-5 text-sm text-muted-foreground">Couldn't load your profile.</p>
+        <p className="text-sm text-muted-foreground">Couldn't load your profile.</p>
       ) : (
         <>
-          <section className="tech-panel foil mt-5 p-7 shadow-[0_0_28px_-6px_var(--primary)]">
+          <section className="tech-panel foil p-7 shadow-[0_0_28px_-6px_var(--primary)]">
             <span className="foil-sheen" aria-hidden="true" />
             <div
               className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full blur-2xl"
