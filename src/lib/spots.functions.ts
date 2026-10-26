@@ -139,6 +139,10 @@ const SaveSpotInput = z.object({
   car: CarInput,
   note: z.string().max(280).optional(),
   photos: z.array(z.string().startsWith("data:image/")).max(MAX_PHOTOS_PER_SAVE).optional(),
+  /** Opaque hash of a confidently-read license plate from this scan, if any
+   * (see identify.functions.ts) -- used only to tell apart two different
+   * physical cars that would otherwise look like the same card. */
+  plateFingerprint: z.string().nullable().optional(),
 });
 
 export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
@@ -198,41 +202,62 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
   const colorGatesMatch = car.rarity !== "Common";
   const colorUnknown = colorGatesMatch && !carColorFamily;
 
-  let existing: {
+  type ExistingRow = {
     id: string;
     times_spotted: number;
     first_spotted_at: string;
     last_spotted_at: string;
     color: string | null;
     color_history: string[] | null;
-  } | null = null;
+    plate_fingerprint: string | null;
+  };
+
+  // A confidently-read plate on this scan is the only signal precise enough
+  // to tell two different cars of the same make/model/color apart, so it
+  // always wins when it clearly picks one candidate out from the rest. A row
+  // whose plate has never been read yet is still a perfectly plausible match
+  // (most catches never get a legible plate) — only a candidate with a
+  // *different*, equally confidently-read plate gets ruled out. When this
+  // scan itself has no legible plate, there's nothing new to disambiguate
+  // with, so the most-recently-spotted candidate wins, same as before plates
+  // existed at all.
+  function pickByPlate(rows: ExistingRow[]): ExistingRow | null {
+    if (rows.length === 0) return null;
+    if (!data.plateFingerprint) return rows[0]!;
+    const plated = rows.find((row) => row.plate_fingerprint === data.plateFingerprint);
+    if (plated) return plated;
+    return rows.find((row) => !row.plate_fingerprint) ?? null;
+  }
+
+  let existing: ExistingRow | null = null;
 
   if (!colorUnknown) {
-    const { data: exact } = await supabase
+    const { data: exactRows } = await supabase
       .from("spots")
-      .select("id, times_spotted, first_spotted_at, last_spotted_at, color, color_history")
+      .select(
+        "id, times_spotted, first_spotted_at, last_spotted_at, color, color_history, plate_fingerprint",
+      )
       .eq("user_id", userId)
       .eq("car_slug", car.slug)
-      .maybeSingle();
-    existing = exact ?? null;
+      .order("last_spotted_at", { ascending: false });
+    existing = pickByPlate(exactRows ?? []);
 
     if (!existing) {
-      const sameModelQuery = supabase
+      const { data: sameModel } = await supabase
         .from("spots")
-        .select("id, times_spotted, first_spotted_at, last_spotted_at, color, color_history")
+        .select(
+          "id, times_spotted, first_spotted_at, last_spotted_at, color, color_history, plate_fingerprint",
+        )
         .eq("user_id", userId)
         .eq("make", car.make)
         .eq("model", car.model)
-        .order("last_spotted_at", { ascending: false });
+        .order("last_spotted_at", { ascending: false })
+        .limit(20);
 
-      if (!colorGatesMatch) {
-        const { data: sameModel } = await sameModelQuery.limit(1).maybeSingle();
-        existing = sameModel ?? null;
-      } else {
-        const { data: sameModel } = await sameModelQuery.limit(20);
-        existing =
-          (sameModel ?? []).find((row) => colorFamily(row.color) === carColorFamily) ?? null;
-      }
+      const rows = sameModel ?? [];
+      existing = pickByPlate(
+        colorGatesMatch ? rows.filter((row) => colorFamily(row.color) === carColorFamily) : rows,
+      );
     }
   }
 
@@ -258,6 +283,9 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
         times_spotted: existing.times_spotted + 1,
         last_spotted_at: lastSpottedAt,
         color_history: colorHistory,
+        // A blurry rescan with no legible plate never erases a fingerprint
+        // an earlier, clearer catch of this same card already recorded.
+        plate_fingerprint: data.plateFingerprint ?? existing.plate_fingerprint,
         ...(coverPath ? { photo_path: coverPath } : {}),
         ...(data.note ? { note: data.note } : {}),
       })
@@ -275,6 +303,7 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
         car_slug: car.slug,
         photo_path: coverPath,
         note: data.note ?? null,
+        plate_fingerprint: data.plateFingerprint ?? null,
         ...carColumns,
       })
       .select("id, first_spotted_at, last_spotted_at")

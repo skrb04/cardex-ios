@@ -83,6 +83,7 @@ function ScanPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [car, setCar] = useState<CarSpec | null>(null);
   const [confidence, setConfidence] = useState(0);
+  const [plateFingerprint, setPlateFingerprint] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<CarCandidate[]>([]);
   const [topConfidence, setTopConfidence] = useState(0);
   const [scanReason, setScanReason] = useState<string | null>(null);
@@ -189,6 +190,7 @@ function ScanPage() {
         photoDataUrls: shots.slice(0, 3),
       });
       setConfidence(identified.confidence);
+      setPlateFingerprint(identified.plateFingerprint ?? null);
       // A scan was just spent server-side, win or lose — refresh the counter,
       // and remember it's owed a save until commit() spends it for real.
       scanChargedRef.current = true;
@@ -227,6 +229,7 @@ function ScanPage() {
     refundIfPending();
     setPhase("capture");
     setConfidence(0);
+    setPlateFingerprint(null);
     setCandidates([]);
     setTopConfidence(0);
     setScanReason(null);
@@ -239,7 +242,7 @@ function ScanPage() {
   async function commit(spec: CarSpec) {
     setSaving(true);
     try {
-      const outcome = await saveSpot({ car: spec, photos: shots });
+      const outcome = await saveSpot({ car: spec, photos: shots, plateFingerprint });
       // Saved for real — the scan charged for this identify is spent, not owed back.
       scanChargedRef.current = false;
       setCar(spec);
@@ -266,6 +269,7 @@ function ScanPage() {
     setCar(null);
     setSaved(null);
     setConfidence(0);
+    setPlateFingerprint(null);
     setCandidates([]);
     setTopConfidence(0);
     setScanReason(null);

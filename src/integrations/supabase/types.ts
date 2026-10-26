@@ -660,6 +660,7 @@ export type Database = {
           mods: string | null;
           note: string | null;
           photo_path: string | null;
+          plate_fingerprint: string | null;
           rarity: string | null;
           times_spotted: number;
           top_speed: number | null;
@@ -685,6 +686,7 @@ export type Database = {
           mods?: string | null;
           note?: string | null;
           photo_path?: string | null;
+          plate_fingerprint?: string | null;
           rarity?: string | null;
           times_spotted?: number;
           top_speed?: number | null;
@@ -710,6 +712,7 @@ export type Database = {
           mods?: string | null;
           note?: string | null;
           photo_path?: string | null;
+          plate_fingerprint?: string | null;
           rarity?: string | null;
           times_spotted?: number;
           top_speed?: number | null;

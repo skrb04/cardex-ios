@@ -43,6 +43,14 @@ export interface IdentifyResult {
   candidates: CarCandidate[];
   /** Highest candidate confidence, 0-100. */
   topConfidence: number;
+  /**
+   * An opaque hash of a confidently, fully read license plate -- never the
+   * plate text itself, which never leaves this function. null whenever no
+   * plate was visible or any character of it was unclear, so a shaky or
+   * partial read is never trusted to split two catches of the same car into
+   * separate cards.
+   */
+  plateFingerprint?: string | null;
 }
 
 const catalogHints = CAR_CATALOG.slice(0, 12)
@@ -82,6 +90,14 @@ For the most prominent vehicle in the photo report:
 - published approximate stats: horsepower, 0-60 mph in seconds, top speed in mph,
   engine description (e.g. "3.0L twin-turbo inline-6" or "Dual motor electric") and
   drivetrain (FWD, RWD, AWD or 4WD)
+- license_plate: this is used only to tell two different cars of the same make,
+  model and color apart behind the scenes — never shown to anyone. Report the exact
+  plate text (letters and digits, as printed) only when a plate is visible and you can
+  read every single character of it with full confidence. If no plate is visible, it's
+  angled, too far away, obscured, partially cropped out of frame, or you are not
+  completely certain of even one character, return an empty string instead — never
+  guess, and never report a partial reading. An empty string is the common, expected
+  answer; only report a plate when you would bet on every character being correct.
 
 Estimate sensible figures for the specific year and trim you name. Examples of the tone
 and scale expected:
@@ -127,6 +143,21 @@ empty strings, confidence 0, and write in reason what the photo actually shows.
 
 Only if the photos contain no vehicle at all, or the vehicle is genuinely unrecognisable,
 set make and model to empty strings and confidence below 0.3.`;
+}
+
+/**
+ * Turns a confidently-read plate into an opaque fingerprint for matching two
+ * catches of the same physical car -- the raw text is never returned, logged,
+ * or stored anywhere past this point. Rejects anything too short/long to be a
+ * real plate rather than trusting the model blindly.
+ */
+async function hashPlate(raw: string | undefined): Promise<string | null> {
+  const cleaned = (raw ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (cleaned.length < 3 || cleaned.length > 10) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cleaned));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResult> {
@@ -184,6 +215,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
                 top_speed: { type: "number" },
                 engine: { type: "string" },
                 drivetrain: { type: "string" },
+                license_plate: { type: "string" },
                 confidence: { type: "number" },
                 reason: { type: "string" },
               },
@@ -201,6 +233,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
                 "top_speed",
                 "engine",
                 "drivetrain",
+                "license_plate",
                 "confidence",
                 "reason",
               ],
@@ -247,6 +280,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
     top_speed?: number;
     engine?: string;
     drivetrain?: string;
+    license_plate?: string;
     confidence?: number;
     reason?: string;
   };
@@ -254,6 +288,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
   const confidence = Math.max(0, Math.min(1, parsed.confidence ?? 0));
   const make = parsed.make?.trim() ?? "";
   const model = parsed.model?.trim() ?? "";
+  const plateFingerprint = await hashPlate(parsed.license_plate);
 
   // A photo of a screen or a printed picture is not a real catch.
   if (parsed.screen_photo === true) {
@@ -377,5 +412,6 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
     statsFromDatabase: Boolean(known) || car.statsSource === "database",
     candidates,
     topConfidence,
+    plateFingerprint,
   };
 }

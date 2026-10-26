@@ -21,6 +21,13 @@ export interface IdentifyResult {
   candidates: CarCandidate[];
   /** Highest candidate confidence, 0-100. */
   topConfidence: number;
+  /**
+   * An opaque hash of a confidently, fully read license plate -- never the
+   * plate text itself. null whenever no plate was legible, so saveSpot's
+   * matching logic only ever uses a plate to split two cards apart when the
+   * read was actually trustworthy, never on a shaky or partial one.
+   */
+  plateFingerprint?: string | null;
 }
 
 const IdentifyInput = z.object({
