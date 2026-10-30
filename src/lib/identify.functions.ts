@@ -28,6 +28,13 @@ export interface IdentifyResult {
    * read was actually trustworthy, never on a shaky or partial one.
    */
   plateFingerprint?: string | null;
+  /**
+   * A short, concrete tip on what visible detail (a badge, vent, splitter,
+   * exhaust tip count, wing shape...) would confirm which of two visually
+   * near-identical trims/generations this is. null when the AI is already
+   * confident or there's no real look-alike to confuse the car with.
+   */
+  disambiguationHint?: string | null;
 }
 
 const IdentifyInput = z.object({

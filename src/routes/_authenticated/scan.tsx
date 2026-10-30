@@ -5,6 +5,7 @@ import {
   Camera,
   Check,
   Download,
+  Eye,
   Plus,
   RefreshCw,
   Repeat,
@@ -84,6 +85,7 @@ function ScanPage() {
   const [car, setCar] = useState<CarSpec | null>(null);
   const [confidence, setConfidence] = useState(0);
   const [plateFingerprint, setPlateFingerprint] = useState<string | null>(null);
+  const [disambiguationHint, setDisambiguationHint] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<CarCandidate[]>([]);
   const [topConfidence, setTopConfidence] = useState(0);
   const [scanReason, setScanReason] = useState<string | null>(null);
@@ -191,6 +193,7 @@ function ScanPage() {
       });
       setConfidence(identified.confidence);
       setPlateFingerprint(identified.plateFingerprint ?? null);
+      setDisambiguationHint(identified.disambiguationHint ?? null);
       // A scan was just spent server-side, win or lose — refresh the counter,
       // and remember it's owed a save until commit() spends it for real.
       scanChargedRef.current = true;
@@ -230,6 +233,7 @@ function ScanPage() {
     setPhase("capture");
     setConfidence(0);
     setPlateFingerprint(null);
+    setDisambiguationHint(null);
     setCandidates([]);
     setTopConfidence(0);
     setScanReason(null);
@@ -270,6 +274,7 @@ function ScanPage() {
     setSaved(null);
     setConfidence(0);
     setPlateFingerprint(null);
+    setDisambiguationHint(null);
     setCandidates([]);
     setTopConfidence(0);
     setScanReason(null);
@@ -331,6 +336,7 @@ function ScanPage() {
           candidates={candidates}
           topConfidence={topConfidence}
           reason={scanReason}
+          disambiguationHint={disambiguationHint}
           coverShot={coverShot}
           saving={saving}
           hideFooter={pickerOpen}
@@ -867,6 +873,7 @@ function ConfirmView({
   candidates,
   topConfidence,
   reason,
+  disambiguationHint,
   coverShot,
   saving,
   hideFooter,
@@ -877,6 +884,7 @@ function ConfirmView({
   candidates: CarCandidate[];
   topConfidence: number;
   reason: string | null;
+  disambiguationHint: string | null;
   coverShot: string | null;
   saving: boolean;
   hideFooter: boolean;
@@ -905,6 +913,22 @@ function ConfirmView({
           alt="Your scan"
           className="mt-4 h-44 w-full rounded-2xl border border-border object-cover"
         />
+      ) : null}
+
+      {disambiguationHint ? (
+        <div className="mt-4 rounded-2xl border border-accent/50 bg-surface p-4">
+          <p className="flex items-center gap-1.5 font-display text-[0.6rem] font-bold uppercase tracking-[0.16em] text-accent">
+            <Eye className="size-3.5" aria-hidden="true" /> Check this to be sure
+          </p>
+          <p className="mt-1.5 text-sm text-foreground">{disambiguationHint}</p>
+          <button
+            type="button"
+            onClick={onRetake}
+            className="tech-button mt-3 flex w-full items-center justify-center gap-2 border border-accent/60 py-2.5 text-xs text-accent"
+          >
+            <Camera className="size-3.5" aria-hidden="true" /> Retake with that detail in frame
+          </button>
+        </div>
       ) : null}
 
       {lowConfidence ? (

@@ -51,6 +51,15 @@ export interface IdentifyResult {
    * separate cards.
    */
   plateFingerprint?: string | null;
+  /**
+   * A short, concrete tip on what visible detail (a badge, vent, splitter,
+   * exhaust tip count, wing shape...) would confirm which of two visually
+   * near-identical trims/generations this is. null whenever the AI is
+   * already confident or there's no real look-alike to confuse the car
+   * with -- this is only for the genuinely-unsure case, so the spotter can
+   * take one more targeted photo instead of guessing.
+   */
+  disambiguationHint?: string | null;
 }
 
 const catalogHints = CAR_CATALOG.slice(0, 12)
@@ -121,6 +130,16 @@ car from whatever details are visible (lights, grille, badges, roofline, wheels,
 and never ask for a straighter or more complete photo. Do not lower confidence merely because
 the shot is angled or partial; lower it only when the sheet metal itself is too obscured to tell
 the model apart from similar cars.
+
+Whenever your best guess is genuinely a toss-up between two or more visually near-identical
+trims or generations of the same model (for example a base car versus its "Competition"/"S"/"R"
+performance version, or two generations that share the same silhouette), and the deciding
+detail simply isn't visible in the photos given, set disambiguation_hint to one short, concrete,
+visually-checkable instruction naming the exact feature and where to find it -- e.g. "Check the
+trunk lid for a 'Competition' badge, or count the exhaust tips (two vs four)" or "Look for a
+large fixed rear wing — the RS gets one, the standard trim doesn't." Name the specific thing to
+look for, not a vague "look closer." Leave disambiguation_hint as an empty string whenever you
+are already confident, or there is no real look-alike to confuse the car with.
 
 Set screen_photo first, before anything else. It is true when the photo was not taken of a
 real car in the world but of an image of a car: a phone, tablet, laptop, monitor or TV screen,
@@ -216,6 +235,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
                 engine: { type: "string" },
                 drivetrain: { type: "string" },
                 license_plate: { type: "string" },
+                disambiguation_hint: { type: "string" },
                 confidence: { type: "number" },
                 reason: { type: "string" },
               },
@@ -234,6 +254,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
                 "engine",
                 "drivetrain",
                 "license_plate",
+                "disambiguation_hint",
                 "confidence",
                 "reason",
               ],
@@ -281,6 +302,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
     engine?: string;
     drivetrain?: string;
     license_plate?: string;
+    disambiguation_hint?: string;
     confidence?: number;
     reason?: string;
   };
@@ -289,6 +311,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
   const make = parsed.make?.trim() ?? "";
   const model = parsed.model?.trim() ?? "";
   const plateFingerprint = await hashPlate(parsed.license_plate);
+  const disambiguationHint = parsed.disambiguation_hint?.trim() || null;
 
   // A photo of a screen or a printed picture is not a real catch.
   if (parsed.screen_photo === true) {
@@ -325,6 +348,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
       reason: parsed.reason ?? "Couldn't make out a car in that photo.",
       candidates: [],
       topConfidence: Math.round(confidence * 100),
+      disambiguationHint,
     };
   }
 
@@ -413,5 +437,6 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
     candidates,
     topConfidence,
     plateFingerprint,
+    disambiguationHint,
   };
 }
