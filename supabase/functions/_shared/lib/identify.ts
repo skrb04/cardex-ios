@@ -108,6 +108,17 @@ For the most prominent vehicle in the photo report:
   guess, and never report a partial reading. An empty string is the common, expected
   answer; only report a plate when you would bet on every character being correct.
 
+Before settling on a trim or generation, actively hunt the whole car for any badge,
+emblem or model-name lettering — check the front grille, hood, front fenders, doors,
+roofline/C-pillar, trunk lid or tailgate, rear fascia, wheel center caps and side sills,
+not just whichever panel happens to face the camera. A legible badge or lettering (e.g.
+"Competition", "STO", "GT3 RS", "Type R", "M", "Quattroporte") is the single strongest
+signal for telling apart trims that otherwise look identical, and should outweigh a guess
+based on silhouette or proportions alone. If a badge is sharp enough to read, use it to
+name the exact trim rather than the plain base name. If you cannot read one but the car
+could plausibly be more than one trim or generation of the same model, say so through
+disambiguation_hint instead of silently picking one.
+
 Estimate sensible figures for the specific year and trim you name. Examples of the tone
 and scale expected:
 ${catalogHints}
