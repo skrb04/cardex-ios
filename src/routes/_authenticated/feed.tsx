@@ -441,7 +441,7 @@ function FeedPage() {
                       </p>
                     </div>
                     <span className="shrink-0 font-data text-sm font-bold text-accent">
-                      {catcher.points} pts
+                      {formatPrice(catcher.totalValue) || "$0"}
                     </span>
                   </li>
                 ))}

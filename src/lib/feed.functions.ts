@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
 import { requireUserId } from "@/lib/authUser";
-import { buildCarSpec, rarityPoints, type CarSpec } from "@/lib/carCatalog";
+import { buildCarSpec, type CarSpec } from "@/lib/carCatalog";
 import { rarityRank } from "@/lib/carValue";
 import { isClanCrestKey, type ClanCrestKey } from "@/lib/clanCrests";
 import { CLANS_ENABLED } from "@/lib/featureFlags";
@@ -477,20 +477,21 @@ export interface ClanCatcherSummary {
   name: string;
   isMe: boolean;
   cars: number;
-  points: number;
+  /** Sum of this member's owned cars' current price_usd. Cars with no price yet count as $0. */
+  totalValue: number;
   bestRarity: string | null;
 }
 
 export interface ClanDailyResult {
   clanName: string | null;
   carOfTheDay: FeaturedCar | null;
-  /** Every clan member ranked by rarity points, best first. */
+  /** Every clan member ranked by total garage value, best first. */
   catchers: ClanCatcherSummary[];
 }
 
 /**
  * The clan's own daily page: its Car of the Day plus the clan's catcher
- * leaderboard, ranked by rarity points across every clan member's cars.
+ * leaderboard, ranked by total garage value across every clan member's cars.
  */
 export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
   if (!CLANS_ENABLED) return { clanName: null, carOfTheDay: null, catchers: [] };
@@ -559,6 +560,8 @@ export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
         topSpeed: row.top_speed,
         engine: row.engine,
         drivetrain: row.drivetrain,
+        price: row.price_usd,
+        previousPrice: row.previous_price_usd,
         keepNames: true,
       }),
       photoUrl: photoUrls[0] ?? null,
@@ -611,7 +614,7 @@ export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
     };
   }
 
-  // Clan leaderboard: rarity points summed across each member's cars.
+  // Clan leaderboard: current garage value summed across each member's cars.
   const byMember = new Map<string, ClanCatcherSummary & { bestRank: number }>();
   for (const card of cards) {
     const entry = byMember.get(card.ownerId) ?? {
@@ -619,12 +622,12 @@ export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
       name: card.ownerName,
       isMe: card.isMine,
       cars: 0,
-      points: 0,
+      totalValue: 0,
       bestRarity: null,
       bestRank: -1,
     };
     entry.cars += 1;
-    entry.points += rarityPoints(card.car.rarity);
+    entry.totalValue += card.car.price ?? 0;
     const rank = rarityRank(card.car.rarity);
     if (rank > entry.bestRank) {
       entry.bestRank = rank;
@@ -634,7 +637,9 @@ export async function getClanDaily(input?: DayInput): Promise<ClanDailyResult> {
   }
   const catchers = [...byMember.values()]
     .map(({ bestRank: _bestRank, ...entry }) => entry)
-    .sort((a, b) => b.points - a.points || b.cars - a.cars || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) => b.totalValue - a.totalValue || b.cars - a.cars || a.name.localeCompare(b.name),
+    );
 
   return { clanName, carOfTheDay, catchers };
 }

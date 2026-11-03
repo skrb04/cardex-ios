@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { formatPrice } from "@/lib/carCatalog";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { SpotterProfileSheet } from "@/components/SpotterProfileSheet";
 import { ReactionBar } from "@/components/ReactionBar";
@@ -82,19 +83,8 @@ type ClanCarRow = {
   rarity: string | null;
   hp: number | null;
   last_spotted_at: string;
+  price_usd: number | null;
 };
-
-const RARITY_POINTS: Record<string, number> = {
-  common: 10,
-  uncommon: 25,
-  rare: 60,
-  exotic: 120,
-  legendary: 250,
-};
-
-function pointsFor(rarity: string | null) {
-  return RARITY_POINTS[(rarity ?? "common").toLowerCase()] ?? 10;
-}
 
 /** leader > coleader > admin > member — used to gate who can delete whose chat messages. */
 const CLAN_ROLE_RANK: Record<string, number> = { leader: 4, coleader: 3, admin: 2, member: 1 };
@@ -664,23 +654,23 @@ function ClanHubPage() {
 
   const board = useMemo(() => {
     const members = overview.data?.members ?? [];
-    const totals = new Map<string, { points: number; cars: number }>();
+    const totals = new Map<string, { totalValue: number; cars: number }>();
     for (const car of cars.data ?? []) {
-      const entry = totals.get(car.user_id) ?? { points: 0, cars: 0 };
-      entry.points += pointsFor(car.rarity);
+      const entry = totals.get(car.user_id) ?? { totalValue: 0, cars: 0 };
+      entry.totalValue += car.price_usd ?? 0;
       entry.cars += 1;
       totals.set(car.user_id, entry);
     }
     return members
       .map((member) => {
-        const entry = totals.get(member.userId) ?? { points: 0, cars: 0 };
-        return { ...member, points: entry.points, catches: entry.cars };
+        const entry = totals.get(member.userId) ?? { totalValue: 0, cars: 0 };
+        return { ...member, totalValue: entry.totalValue, catches: entry.cars };
       })
-      .sort((a, b) => b.points - a.points || b.catches - a.catches);
+      .sort((a, b) => b.totalValue - a.totalValue || b.catches - a.catches);
   }, [overview.data?.members, cars.data]);
 
-  const clanTrophies = useMemo(
-    () => board.reduce((total, member) => total + member.points, 0),
+  const clanTotalValue = useMemo(
+    () => board.reduce((total, member) => total + member.totalValue, 0),
     [board],
   );
 
@@ -813,8 +803,8 @@ function ClanHubPage() {
                     {item.row.make} {item.row.model}
                   </p>
                   <p className="mt-0.5 font-data text-[0.6rem] uppercase text-muted-foreground">
-                    {item.row.year || "—"} · {item.row.rarity || "Common"} · +
-                    {pointsFor(item.row.rarity)} pts
+                    {item.row.year || "—"} · {item.row.rarity || "Common"}
+                    {formatPrice(item.row.price_usd) ? ` · ${formatPrice(item.row.price_usd)}` : ""}
                   </p>
                   <p className="mt-1 font-data text-[0.55rem] uppercase tracking-wide text-accent/80">
                     Tap to peek
@@ -1255,7 +1245,8 @@ function ClanHubPage() {
                             {car.make} {car.model}
                           </h2>
                           <p className="mt-0.5 font-data text-[0.6rem] uppercase text-muted-foreground">
-                            {car.year || "—"} · {car.rarity} · +{pointsFor(car.rarity)} pts
+                            {car.year || "—"} · {car.rarity}
+                            {formatPrice(car.price) ? ` · ${formatPrice(car.price)}` : ""}
                             {car.color ? ` · ${car.color}` : ""}
                           </p>
                           {car.mods ? (
@@ -1492,10 +1483,10 @@ function ClanHubPage() {
                       <Trophy className="size-5 text-primary" aria-hidden="true" />
                       <div>
                         <p className="font-data text-lg font-bold leading-none text-primary">
-                          {clanTrophies.toLocaleString()}
+                          {formatPrice(clanTotalValue) || "$0"}
                         </p>
                         <p className="mt-1 font-data text-[0.5rem] uppercase text-muted-foreground">
-                          Total trophies
+                          Total value
                         </p>
                       </div>
                     </div>
@@ -1581,7 +1572,7 @@ function ClanHubPage() {
                         <span className="flex shrink-0 items-center gap-1">
                           <Trophy className="size-3.5 text-primary" aria-hidden="true" />
                           <span className="font-data text-base font-bold text-primary">
-                            {member.points}
+                            {formatPrice(member.totalValue) || "$0"}
                           </span>
                         </span>
                       </>

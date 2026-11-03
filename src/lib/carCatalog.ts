@@ -736,10 +736,6 @@ export function carLabel(car: CarSpec) {
   return `${car.year} ${car.make} ${car.model}`;
 }
 
-export function rarityPoints(rarity: Rarity) {
-  return { Common: 10, Uncommon: 25, Rare: 60, Exotic: 150, Legendary: 500 }[rarity];
-}
-
 /** Compact display form for a card's price, e.g. "$58K" or "$2.4M". Empty string when there's nothing to show. */
 export function formatPrice(price?: number | null): string {
   if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return "";

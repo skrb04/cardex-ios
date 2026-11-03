@@ -151,10 +151,6 @@ export function carLabel(car: CarSpec) {
   return `${car.year} ${car.make} ${car.model}`;
 }
 
-export function rarityPoints(rarity: Rarity) {
-  return { Common: 10, Uncommon: 25, Rare: 60, Exotic: 150, Legendary: 500 }[rarity];
-}
-
 export function isRarity(value: unknown): value is Rarity {
   return typeof value === "string" && (RARITY_ORDER as string[]).includes(value);
 }

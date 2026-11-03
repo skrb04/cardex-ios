@@ -65,6 +65,8 @@ interface SharedSpotRow {
   top_speed: number | null;
   engine: string | null;
   drivetrain: string | null;
+  price_usd: number | null;
+  previous_price_usd: number | null;
   note: string | null;
   times_spotted: number;
   for_trade: boolean;
@@ -131,6 +133,8 @@ async function buildSharedSpot(
         topSpeed: row.top_speed,
         engine: row.engine,
         drivetrain: row.drivetrain,
+        price: row.price_usd,
+        previousPrice: row.previous_price_usd,
         keepNames: true,
       }),
       note: row.note,

@@ -890,6 +890,8 @@ export type Database = {
           owner_name: string;
           photo_count: number;
           photo_path: string;
+          previous_price_usd: number;
+          price_usd: number;
           rarity: string;
           top_speed: number;
           user_id: string;
