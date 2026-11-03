@@ -153,17 +153,27 @@ Deno.serve(async (req) => {
         if (result.fromAutodex) autodexMatched += 1;
         else aiEstimated += 1;
 
-        const { count, error: updateError } = await supabase
+        // Chaining .select(..., { head: true }) straight onto .update() turns
+        // the request into something PostgREST treats as a plain HEAD read
+        // -- the update values are never actually applied. Do the write and
+        // the count as two separate calls instead.
+        const { error: updateError } = await supabase
           .from("spots")
           .update({ price_usd: result.price })
           .is("price_usd", null)
           .eq("make", result.group.make)
-          .eq("model", result.group.model)
-          .select("id", { count: "exact", head: true });
+          .eq("model", result.group.model);
         if (updateError) {
           console.error("[backfill-spot-prices] update failed", result.group, updateError.message);
           continue;
         }
+
+        const { count } = await supabase
+          .from("spots")
+          .select("id", { count: "exact", head: true })
+          .eq("make", result.group.make)
+          .eq("model", result.group.model)
+          .eq("price_usd", result.price);
         spotsUpdated += count ?? 0;
       }
     }
