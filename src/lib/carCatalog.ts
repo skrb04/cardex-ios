@@ -21,6 +21,15 @@ export interface CarSpec {
   topSpeed: number;
   engine: string;
   drivetrain: string;
+  /**
+   * Approximate price in USD — new MSRP for a current model, typical market
+   * value for an older or limited-run one. null/undefined when no source has
+   * ever priced this exact card; the UI just omits the line rather than
+   * showing a guess dressed up as a real figure.
+   */
+  price?: number | null | undefined;
+  /** Whatever `price` held right before its most recent change — lets the UI show a trend arrow. null until there have been two real prices to compare. */
+  previousPrice?: number | null | undefined;
   /** Where the numbers came from: the reference spec database or an estimate. */
   statsSource?: "database" | "estimated" | undefined;
   /** True when make/model were confirmed against the vehicle registry. */
@@ -731,6 +740,31 @@ export function rarityPoints(rarity: Rarity) {
   return { Common: 10, Uncommon: 25, Rare: 60, Exotic: 150, Legendary: 500 }[rarity];
 }
 
+/** Compact display form for a card's price, e.g. "$58K" or "$2.4M". Empty string when there's nothing to show. */
+export function formatPrice(price?: number | null): string {
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return "";
+  if (price >= 1_000_000) return `$${(price / 1_000_000).toFixed(price >= 10_000_000 ? 0 : 1)}M`;
+  if (price >= 1_000) return `$${Math.round(price / 1000)}K`;
+  return `$${Math.round(price)}`;
+}
+
+export type PriceTrend = "up" | "down" | "flat";
+
+/** null until the car has two real prices to compare (no history yet). */
+export function priceTrend(car: Pick<CarSpec, "price" | "previousPrice">): PriceTrend | null {
+  if (typeof car.price !== "number" || typeof car.previousPrice !== "number") return null;
+  if (car.previousPrice <= 0) return null;
+  if (car.price === car.previousPrice) return "flat";
+  return car.price > car.previousPrice ? "up" : "down";
+}
+
+/** Percent change from previousPrice to price, or null when there's nothing to compare. */
+export function priceChangePercent(car: Pick<CarSpec, "price" | "previousPrice">): number | null {
+  if (typeof car.price !== "number" || typeof car.previousPrice !== "number") return null;
+  if (car.previousPrice <= 0) return null;
+  return ((car.price - car.previousPrice) / car.previousPrice) * 100;
+}
+
 export function isRarity(value: unknown): value is Rarity {
   return typeof value === "string" && (RARITY_ORDER as string[]).includes(value);
 }
@@ -862,6 +896,10 @@ export function buildCarSpec(input: {
   topSpeed?: number | null;
   engine?: string | null;
   drivetrain?: string | null;
+  /** Approximate price in USD, from the AutoDex library, an AI estimate, or a saved card's own stored value. */
+  price?: number | null | undefined;
+  /** Whatever price held right before its most recent change, for the trend arrow. Never guessed by the AI — only ever comes from a stored row. */
+  previousPrice?: number | null | undefined;
   registryVerified?: boolean | undefined;
   /**
    * Keep the make/model exactly as given instead of replacing them with the
@@ -878,6 +916,12 @@ export function buildCarSpec(input: {
 
   const identity = (make: string, model: string) =>
     input.slug?.trim() || vehicleSlugFrom({ make, model, year: input.year ?? null, color, mods });
+
+  // The reference spec database and the static catalog don't carry a price
+  // for every entry (most never have one), so a valid input price is always
+  // worth keeping even when one of them supplies the rest of the stats.
+  const validPrice = (n: number | null | undefined): number | null =>
+    typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n) : null;
 
   const spec = lookupSpec(rawMake, rawModel, input.year ?? null);
   if (spec) {
@@ -900,6 +944,8 @@ export function buildCarSpec(input: {
       topSpeed: spec.topSpeed,
       engine: spec.engine,
       drivetrain: spec.drivetrain,
+      price: validPrice(input.price),
+      previousPrice: validPrice(input.previousPrice),
       statsSource: "database",
       registryVerified: input.registryVerified ?? true,
       wheels: resolveWheels(spec.make, spec.model, input.year ?? null, spec.hp),
@@ -916,6 +962,8 @@ export function buildCarSpec(input: {
       color: color || undefined,
       mods: mods || undefined,
       rarity: isRarity(input.rarity) ? input.rarity : catalogHit.rarity,
+      price: validPrice(catalogHit.price ?? input.price),
+      previousPrice: validPrice(input.previousPrice),
       statsSource: "database",
       registryVerified: input.registryVerified ?? true,
       wheels: resolveWheels(catalogHit.make, catalogHit.model, input.year ?? null, catalogHit.hp),
@@ -938,6 +986,8 @@ export function buildCarSpec(input: {
     topSpeed: Math.round(clamp(input.topSpeed, 40, 350, 120)),
     engine: (input.engine ?? "").trim() || "Unlisted",
     drivetrain: (input.drivetrain ?? "").trim() || "Unlisted",
+    price: validPrice(input.price),
+    previousPrice: validPrice(input.previousPrice),
     statsSource: "estimated",
     registryVerified: input.registryVerified ?? false,
     wheels: resolveWheels(rawMake, rawModel, input.year ?? null, fallbackHp),

@@ -1,12 +1,20 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Car, Download, Pencil, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { StatCard, rarityText } from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
-import { CAR_BY_SLUG, RARITY_ORDER, carLabel, rarityPoints, type Rarity } from "@/lib/carCatalog";
+import {
+  CAR_BY_SLUG,
+  RARITY_ORDER,
+  carLabel,
+  formatPrice,
+  priceChangePercent,
+  priceTrend,
+  type Rarity,
+} from "@/lib/carCatalog";
 import { SPEC_MODEL_OPTIONS } from "@/lib/vehicleSpecs";
 import { useRegistryModels } from "@/hooks/useRegistryModels";
 import {
@@ -263,7 +271,28 @@ function CarDetail() {
             />
           </>
         ) : null}
-        <Row label="Card value" value={`${rarityPoints(car.rarity)} pts`} />
+        {formatPrice(car.price) ? (
+          <Row
+            label="Value"
+            value={
+              <span className="inline-flex items-center gap-1.5">
+                {formatPrice(car.price)}
+                {priceTrend(car) === "up" || priceTrend(car) === "down" ? (
+                  <span
+                    className={
+                      priceTrend(car) === "up" ? "text-rarity-uncommon" : "text-destructive"
+                    }
+                  >
+                    {priceTrend(car) === "up" ? "▲" : "▼"}
+                    {priceChangePercent(car) !== null
+                      ? ` ${Math.abs(priceChangePercent(car)!).toFixed(1)}%`
+                      : ""}
+                  </span>
+                ) : null}
+              </span>
+            }
+          />
+        ) : null}
         {spot ? (
           <>
             <Row label="First spotted" value={dateFmt(spot.firstSpottedAt)} />
@@ -559,7 +588,7 @@ function RarityGauge({ rarity }: { rarity: Rarity }) {
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 last:border-0 last:pb-0">
       <dt className="font-data text-muted-foreground">{label}</dt>

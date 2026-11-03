@@ -178,6 +178,8 @@ export type Database = {
           last_verified_at: string;
           make: string;
           model: string;
+          previous_price_usd: number | null;
+          price_usd: number | null;
           rarity: string | null;
           search_vector: unknown;
           source_name: string;
@@ -211,6 +213,8 @@ export type Database = {
           last_verified_at?: string;
           make: string;
           model: string;
+          previous_price_usd?: number | null;
+          price_usd?: number | null;
           rarity?: string | null;
           search_vector?: unknown;
           source_name: string;
@@ -244,6 +248,8 @@ export type Database = {
           last_verified_at?: string;
           make?: string;
           model?: string;
+          previous_price_usd?: number | null;
+          price_usd?: number | null;
           rarity?: string | null;
           search_vector?: unknown;
           source_name?: string;
@@ -661,6 +667,8 @@ export type Database = {
           note: string | null;
           photo_path: string | null;
           plate_fingerprint: string | null;
+          previous_price_usd: number | null;
+          price_usd: number | null;
           rarity: string | null;
           times_spotted: number;
           top_speed: number | null;
@@ -687,6 +695,8 @@ export type Database = {
           note?: string | null;
           photo_path?: string | null;
           plate_fingerprint?: string | null;
+          previous_price_usd?: number | null;
+          price_usd?: number | null;
           rarity?: string | null;
           times_spotted?: number;
           top_speed?: number | null;
@@ -713,6 +723,8 @@ export type Database = {
           note?: string | null;
           photo_path?: string | null;
           plate_fingerprint?: string | null;
+          previous_price_usd?: number | null;
+          price_usd?: number | null;
           rarity?: string | null;
           times_spotted?: number;
           top_speed?: number | null;

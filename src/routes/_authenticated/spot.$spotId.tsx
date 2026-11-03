@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Camera, Lock } from "lucide-react";
 
 import { StatCard } from "@/components/StatCard";
-import { carLabel, rarityPoints } from "@/lib/carCatalog";
+import { carLabel } from "@/lib/carCatalog";
 import { goBack } from "@/lib/smartBack";
 import { getSharedSpot } from "@/lib/spots.functions";
 
@@ -116,7 +116,7 @@ function SharedCarDetail() {
 
       <section className="tech-panel mt-4 px-4 py-2">
         <Row label="Spotted by" value={ownerName} />
-        <Row label="Rarity" value={`${car.rarity} · ${rarityPoints(car.rarity)} pts`} />
+        <Row label="Rarity" value={car.rarity} />
         <Row label="Times spotted" value={String(spot.timesSpotted)} />
         <Row label="Last seen" value={new Date(spot.lastSpottedAt).toLocaleDateString()} />
       </section>

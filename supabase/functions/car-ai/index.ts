@@ -84,6 +84,7 @@ interface ResolveVehicleStats {
   topSpeed: number | null;
   engine: string | null;
   drivetrain: string | null;
+  price: number | null;
 }
 
 async function resolveVehicle(
@@ -123,6 +124,12 @@ async function resolveVehicle(
         topSpeed: known.topSpeed ?? null,
         engine: known.engine ?? null,
         drivetrain: known.drivetrain ?? null,
+        // Only the AutoDex library has ever priced a model -- neither fresh
+        // AI research nor the spec-database fallback below estimates a
+        // price (there's no photo in this text-only rename flow to base one
+        // on), so renaming to a model outside the AutoDex just leaves price
+        // unset rather than guessing.
+        price: known.price ?? null,
       }
     : researched
       ? {
@@ -132,6 +139,7 @@ async function resolveVehicle(
           topSpeed: researched.top_speed_mph ?? null,
           engine: researched.engine ?? null,
           drivetrain: researched.drivetrain ?? null,
+          price: null,
         }
       : {
           rarity: resolved?.rarity ?? null,
@@ -140,6 +148,7 @@ async function resolveVehicle(
           topSpeed: resolved?.topSpeed ?? null,
           engine: resolved?.engine ?? null,
           drivetrain: resolved?.drivetrain ?? null,
+          price: null,
         };
 
   return { stats, researched };

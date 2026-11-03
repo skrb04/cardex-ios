@@ -22,7 +22,7 @@ import {
   RARITY_ORDER,
   buildCarSpec,
   carLabel,
-  rarityPoints,
+  formatPrice,
   type CarSpec,
   type Rarity,
 } from "@/lib/carCatalog";
@@ -475,7 +475,9 @@ function ScanPage() {
           />
           <p className="mt-4 text-center font-display text-sm font-bold uppercase tracking-[0.16em] text-primary">
             {saved?.isNew
-              ? `New catch! +${rarityPoints(car.rarity)} pts`
+              ? car.price
+                ? `New catch! Worth ${formatPrice(car.price)}`
+                : "New catch!"
               : `Spotted again — ${saved?.timesSpotted ?? 1} total`}
           </p>
           <p className="mt-1 text-center text-xs text-muted-foreground">
@@ -807,6 +809,7 @@ function FactLine({ fact, car }: { fact: CarCardFact | null; car: CarSpec }) {
     car.zeroToSixty ? `0-60 ${car.zeroToSixty}s` : null,
     car.drivetrain,
     fact?.country,
+    formatPrice(car.price) || null,
   ].filter(Boolean);
   return <span className="block text-xs text-muted-foreground">{bits.join(" · ")}</span>;
 }

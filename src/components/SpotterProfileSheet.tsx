@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { formatPrice } from "@/lib/carCatalog";
 import { getSpotterProfile } from "@/lib/profile.functions";
 
 /**
@@ -171,8 +172,8 @@ export function SpotterProfileSheet({
                       </span>
                     </div>
                     <span className="font-data text-base font-bold">
-                      {profile.points.toLocaleString()}{" "}
-                      <span className="text-muted-foreground">pts</span>
+                      {formatPrice(profile.totalValue) || "$0"}{" "}
+                      <span className="text-muted-foreground">value</span>
                     </span>
                   </div>
                 </div>

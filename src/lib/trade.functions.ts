@@ -125,6 +125,8 @@ export async function getTradeCenter(): Promise<TradeCenter> {
         topSpeed: row.top_speed,
         engine: row.engine,
         drivetrain: row.drivetrain,
+        price: row.price_usd,
+        previousPrice: row.previous_price_usd,
         keepNames: true,
       }),
       photoUrl: row.photo_path ? (signed.get(row.photo_path) ?? null) : null,

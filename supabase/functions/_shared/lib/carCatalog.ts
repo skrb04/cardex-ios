@@ -26,6 +26,10 @@ export interface CarSpec {
   topSpeed: number;
   engine: string;
   drivetrain: string;
+  /** Approximate price in USD. null/undefined when nothing has ever priced this exact card. */
+  price?: number | null | undefined;
+  /** Whatever `price` held right before its most recent change — lets the UI show a trend arrow. */
+  previousPrice?: number | null | undefined;
   /** Where the numbers came from: the reference spec database or an estimate. */
   statsSource?: "database" | "estimated" | undefined;
   /** True when make/model were confirmed against the vehicle registry. */
@@ -283,6 +287,10 @@ export function buildCarSpec(input: {
   topSpeed?: number | null;
   engine?: string | null;
   drivetrain?: string | null;
+  /** Approximate price in USD, from the AutoDex library or an AI estimate. */
+  price?: number | null;
+  /** Whatever price held right before its most recent change, for the trend arrow. */
+  previousPrice?: number | null;
   registryVerified?: boolean | undefined;
   /**
    * Keep the make/model exactly as given instead of replacing them with the
@@ -301,6 +309,12 @@ export function buildCarSpec(input: {
     input.slug?.trim() ||
     vehicleSlugFrom({ make, model, year: input.year ?? null, color, mods });
 
+  // Neither the reference spec database nor the static catalog carries a
+  // price for every entry, so a valid input price is always worth keeping
+  // even when one of them supplies the rest of the stats.
+  const validPrice = (n: number | null | undefined): number | null =>
+    typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+
   const spec = lookupSpec(rawMake, rawModel, input.year ?? null);
   if (spec) {
     return {
@@ -316,6 +330,8 @@ export function buildCarSpec(input: {
       topSpeed: spec.topSpeed,
       engine: spec.engine,
       drivetrain: spec.drivetrain,
+      price: validPrice(input.price),
+      previousPrice: validPrice(input.previousPrice),
       statsSource: "database",
       registryVerified: input.registryVerified ?? true,
       wheels: resolveWheels(spec.make, spec.model, input.year ?? null, spec.hp),
@@ -331,6 +347,8 @@ export function buildCarSpec(input: {
       year,
       color: color || undefined,
       mods: mods || undefined,
+      price: validPrice(catalogHit.price ?? input.price),
+      previousPrice: validPrice(input.previousPrice),
       statsSource: "database",
       registryVerified: input.registryVerified ?? true,
       wheels: resolveWheels(catalogHit.make, catalogHit.model, input.year ?? null, catalogHit.hp),
@@ -353,6 +371,8 @@ export function buildCarSpec(input: {
     topSpeed: Math.round(clamp(input.topSpeed, 40, 350, 120)),
     engine: (input.engine ?? "").trim() || "Unlisted",
     drivetrain: (input.drivetrain ?? "").trim() || "Unlisted",
+    price: validPrice(input.price),
+    previousPrice: validPrice(input.previousPrice),
     statsSource: "estimated",
     registryVerified: input.registryVerified ?? false,
     wheels: resolveWheels(rawMake, rawModel, input.year ?? null, fallbackHp),

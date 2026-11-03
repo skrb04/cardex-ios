@@ -1,6 +1,16 @@
+import { TrendingDown, TrendingUp } from "lucide-react";
+
 import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { cn } from "@/lib/utils";
-import { RARITY_META, carLabel, type CarSpec, type Rarity } from "@/lib/carCatalog";
+import {
+  RARITY_META,
+  carLabel,
+  formatPrice,
+  priceChangePercent,
+  priceTrend,
+  type CarSpec,
+  type Rarity,
+} from "@/lib/carCatalog";
 
 const rarityRing: Record<Rarity, string> = {
   Common: "border-rarity-common/40 shadow-[0_0_0_1px_var(--rarity-common)]",
@@ -106,6 +116,7 @@ export function StatCard({
         <Stat label="Top" value={`${car.topSpeed}`} suffix="mph" />
         <Stat label="Wheels" value={car.wheels ? `${car.wheels.diameter}` : "—"} suffix="in" />
       </dl>
+      <PriceSection car={car} />
       <p className="relative mt-2 truncate text-center font-data text-[0.65rem] text-muted-foreground">
         {car.engine} · {car.drivetrain}
         {car.wheels ? ` · ${car.wheels.tire}` : ""}
@@ -131,6 +142,47 @@ function Stat({ label, value, suffix }: { label: string; value: string; suffix?:
           <span className="ml-0.5 text-[0.6rem] text-muted-foreground">{suffix}</span>
         ) : null}
       </dd>
+    </div>
+  );
+}
+
+/**
+ * The car's current estimated value, as its own block below the stat grid —
+ * with a trend pill once there's a previous price to compare against. No
+ * arrow shows at all on a fresh catch (nothing to compare yet) or when the
+ * price has never changed since the last catch.
+ */
+function PriceSection({ car }: { car: CarSpec }) {
+  const formatted = formatPrice(car.price);
+  if (!formatted) return null;
+  const trend = priceTrend(car);
+  const changePercent = priceChangePercent(car);
+
+  return (
+    <div className="relative mt-2.5 flex items-center justify-between gap-2 rounded-sm border border-border bg-background/55 px-3 py-2">
+      <div>
+        <p className="font-data text-[0.55rem] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          Value
+        </p>
+        <p className="font-bebas text-2xl leading-none tracking-wide">{formatted}</p>
+      </div>
+      {trend === "up" || trend === "down" ? (
+        <span
+          className={cn(
+            "flex items-center gap-1 rounded-full border px-2 py-1 font-data text-xs font-bold",
+            trend === "up"
+              ? "border-rarity-uncommon/45 bg-rarity-uncommon/15 text-rarity-uncommon"
+              : "border-destructive/45 bg-destructive/15 text-destructive",
+          )}
+        >
+          {trend === "up" ? (
+            <TrendingUp className="size-3.5" aria-hidden="true" />
+          ) : (
+            <TrendingDown className="size-3.5" aria-hidden="true" />
+          )}
+          {changePercent !== null ? `${Math.abs(changePercent).toFixed(1)}%` : null}
+        </span>
+      ) : null}
     </div>
   );
 }

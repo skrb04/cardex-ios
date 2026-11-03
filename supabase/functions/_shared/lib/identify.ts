@@ -99,6 +99,12 @@ For the most prominent vehicle in the photo report:
 - published approximate stats: horsepower, 0-60 mph in seconds, top speed in mph,
   engine description (e.g. "3.0L twin-turbo inline-6" or "Dual motor electric") and
   drivetrain (FWD, RWD, AWD or 4WD)
+- price_usd: an approximate price in whole US dollars for this exact year/trim — the
+  original MSRP for anything still sold new or recent enough that an MSRP is a
+  meaningful number, or a reasonable current used/collector market value for an older
+  or limited-run car (e.g. a 1960s classic or a discontinued hypercar). Give your best
+  estimate rather than leaving this at 0; only use 0 if you have no basis at all to
+  guess even roughly.
 - license_plate: this is used only to tell two different cars of the same make,
   model and color apart behind the scenes — never shown to anyone. Report the exact
   plate text (letters and digits, as printed) only when a plate is visible and you can
@@ -245,6 +251,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
                 top_speed: { type: "number" },
                 engine: { type: "string" },
                 drivetrain: { type: "string" },
+                price_usd: { type: "number" },
                 license_plate: { type: "string" },
                 disambiguation_hint: { type: "string" },
                 confidence: { type: "number" },
@@ -264,6 +271,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
                 "top_speed",
                 "engine",
                 "drivetrain",
+                "price_usd",
                 "license_plate",
                 "disambiguation_hint",
                 "confidence",
@@ -312,6 +320,7 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
     top_speed?: number;
     engine?: string;
     drivetrain?: string;
+    price_usd?: number;
     license_plate?: string;
     disambiguation_hint?: string;
     confidence?: number;
@@ -393,6 +402,8 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
     topSpeed: known?.topSpeed ?? parsed.top_speed ?? null,
     engine: known?.engine ?? parsed.engine ?? null,
     drivetrain: known?.drivetrain ?? parsed.drivetrain ?? null,
+    price: known?.price ?? parsed.price_usd ?? null,
+    previousPrice: known?.previousPrice ?? null,
     registryVerified: verified.verified,
     keepNames: Boolean(known),
   });

@@ -16,7 +16,8 @@ export interface FeedSpotterSummary {
   isMe: boolean;
   cars: number;
   catches: number;
-  points: number;
+  /** Sum of every owned car's current price_usd -- "garage net worth." Cars with no price yet count as $0. */
+  totalValue: number;
   bestRarity: string | null;
   clanName: string | null;
   clanCrestKey: ClanCrestKey | null;
@@ -262,6 +263,8 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
       topSpeed: row.top_speed,
       engine: row.engine,
       drivetrain: row.drivetrain,
+      price: row.price_usd,
+      previousPrice: row.previous_price_usd,
       keepNames: true,
     });
     return {
@@ -277,7 +280,7 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
     };
   });
 
-  // Leaderboard: every spotter in the circle, ranked by points.
+  // Leaderboard: every spotter in the circle, ranked by total garage value.
   const spotters: FeedSpotterSummary[] = ids.map((id) => {
     const owned = cards.filter((card) => card.ownerId === id);
     const friend = accepted.find((row) => row.friend_id === id);
@@ -295,13 +298,13 @@ export async function getFeed(input?: DayInput): Promise<FeedResult> {
         (sum, card) => sum + (spots.find((s) => s.id === card.id)?.times_spotted ?? 1),
         0,
       ),
-      points: owned.reduce((sum, card) => sum + rarityPoints(card.car.rarity), 0),
+      totalValue: owned.reduce((sum, card) => sum + (card.car.price ?? 0), 0),
       bestRarity: best ? best.car.rarity : null,
       clanName: publicProfile?.clanName ?? null,
       clanCrestKey: isClanCrestKey(publicProfile?.clanCrestKey) ? publicProfile.clanCrestKey : null,
     };
   });
-  spotters.sort((a, b) => b.points - a.points || b.cars - a.cars);
+  spotters.sort((a, b) => b.totalValue - a.totalValue || b.cars - a.cars);
 
   // Car of the day: only cars caught today are eligible, so the pick cycles
   // out once the day is over. A car that already won on an earlier day can

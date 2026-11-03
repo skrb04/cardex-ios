@@ -110,6 +110,8 @@ export interface KnownCarStats {
   topSpeed: number | null;
   engine: string | null;
   drivetrain: string | null;
+  price: number | null;
+  previousPrice: number | null;
 }
 
 function normalise(value: string): string {
@@ -236,6 +238,8 @@ export async function matchKnownCar(
     topSpeed: car.top_speed_mph,
     engine: car.engine,
     drivetrain: car.drivetrain,
+    price: car.price_usd,
+    previousPrice: car.previous_price_usd,
   };
 }
 
@@ -261,6 +265,8 @@ export function toCardFact(car: CarFact): CarCardFact {
     hp: car.horsepower,
     zeroToSixty: car.zero_to_sixty_seconds,
     topSpeed: car.top_speed_mph,
+    price: car.price_usd,
+    previousPrice: car.previous_price_usd,
     imageUrl: car.image_url,
     description: car.description,
     sourceName: car.source_name,

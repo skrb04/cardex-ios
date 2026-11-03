@@ -107,6 +107,8 @@ export async function listSpots(): Promise<SpotRecord[]> {
         topSpeed: row.top_speed,
         engine: row.engine,
         drivetrain: row.drivetrain,
+        price: row.price_usd,
+        previousPrice: row.previous_price_usd,
         keepNames: true,
       }),
       note: row.note,
@@ -133,6 +135,7 @@ const CarInput = z.object({
   topSpeed: z.number(),
   engine: z.string().max(120),
   drivetrain: z.string().max(40),
+  price: z.number().nullable().optional(),
 });
 
 const SaveSpotInput = z.object({
@@ -210,6 +213,7 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     color: string | null;
     color_history: string[] | null;
     plate_fingerprint: string | null;
+    price_usd: number | null;
   };
 
   // A confidently-read plate on this scan is the only signal precise enough
@@ -235,7 +239,7 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
     const { data: exactRows } = await supabase
       .from("spots")
       .select(
-        "id, times_spotted, first_spotted_at, last_spotted_at, color, color_history, plate_fingerprint",
+        "id, times_spotted, first_spotted_at, last_spotted_at, color, color_history, plate_fingerprint, price_usd",
       )
       .eq("user_id", userId)
       .eq("car_slug", car.slug)
@@ -246,7 +250,7 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
       const { data: sameModel } = await supabase
         .from("spots")
         .select(
-          "id, times_spotted, first_spotted_at, last_spotted_at, color, color_history, plate_fingerprint",
+          "id, times_spotted, first_spotted_at, last_spotted_at, color, color_history, plate_fingerprint, price_usd",
         )
         .eq("user_id", userId)
         .eq("make", car.make)
@@ -286,6 +290,13 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
         // A blurry rescan with no legible plate never erases a fingerprint
         // an earlier, clearer catch of this same card already recorded.
         plate_fingerprint: data.plateFingerprint ?? existing.plate_fingerprint,
+        // Same reasoning as the plate above: a rescan that didn't yield a
+        // price (AI gave no usable estimate this time) keeps the old one
+        // rather than blanking out a real figure. When it DOES change, the
+        // price_usd trigger on this table shifts the old value into
+        // previous_price_usd on its own, so the card's trend arrow updates
+        // without any extra code here.
+        price_usd: car.price ?? existing.price_usd,
         ...(coverPath ? { photo_path: coverPath } : {}),
         ...(data.note ? { note: data.note } : {}),
       })
@@ -304,6 +315,7 @@ export async function saveSpot(input: z.infer<typeof SaveSpotInput>) {
         photo_path: coverPath,
         note: data.note ?? null,
         plate_fingerprint: data.plateFingerprint ?? null,
+        price_usd: car.price ?? null,
         ...carColumns,
       })
       .select("id, first_spotted_at, last_spotted_at")
@@ -547,6 +559,7 @@ interface ResolveVehicleResult {
     topSpeed: number | null;
     engine: string | null;
     drivetrain: string | null;
+    price: number | null;
   };
   researched: Record<string, unknown> | null;
 }
@@ -589,6 +602,7 @@ export async function updateSpotCar(input: z.infer<typeof EditableCar>) {
     topSpeed: null,
     engine: null,
     drivetrain: null,
+    price: null,
   };
   const researched = resolved?.researched ?? null;
 
@@ -607,6 +621,7 @@ export async function updateSpotCar(input: z.infer<typeof EditableCar>) {
       top_speed: stats.topSpeed,
       engine: stats.engine,
       drivetrain: stats.drivetrain,
+      price_usd: stats.price,
     })
     .eq("user_id", userId)
     .eq("id", spot.id);
@@ -726,6 +741,8 @@ export async function getSharedSpot(
         topSpeed: row.top_speed,
         engine: row.engine,
         drivetrain: row.drivetrain,
+        price: row.price_usd,
+        previousPrice: row.previous_price_usd,
         keepNames: true,
       }),
       note: row.note,

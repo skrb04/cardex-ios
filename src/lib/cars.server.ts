@@ -15,7 +15,7 @@ export type CarFact = Omit<Database["public"]["Tables"]["cars"]["Row"], "search_
 
 /** Every readable column except the internal search index. */
 export const CAR_COLUMNS =
-  "id, make, model, generation, trim, year_start, year_end, body_style, engine, displacement_liters, cylinder_count, aspiration, horsepower, torque_lb_ft, drivetrain, transmission, fuel_type, country_of_origin, top_speed_mph, zero_to_sixty_seconds, rarity, description, fun_facts, image_url, source_name, source_url, last_verified_at, is_active, created_at, updated_at";
+  "id, make, model, generation, trim, year_start, year_end, body_style, engine, displacement_liters, cylinder_count, aspiration, horsepower, torque_lb_ft, drivetrain, transmission, fuel_type, country_of_origin, top_speed_mph, zero_to_sixty_seconds, rarity, price_usd, previous_price_usd, description, fun_facts, image_url, source_name, source_url, last_verified_at, is_active, created_at, updated_at";
 
 export const ASPIRATIONS = [
   "Naturally Aspirated",

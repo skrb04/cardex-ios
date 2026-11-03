@@ -27,6 +27,8 @@ export interface CarCardFact {
   hp: number | null;
   zeroToSixty: number | null;
   topSpeed: number | null;
+  price: number | null;
+  previousPrice: number | null;
   imageUrl: string | null;
   description: string | null;
   sourceName: string;
@@ -103,6 +105,8 @@ export function carFactToSpec(
     topSpeed: fact.topSpeed,
     engine: fact.engine,
     drivetrain: fact.drivetrain,
+    price: fact.price,
+    previousPrice: fact.previousPrice,
     registryVerified: true,
     keepNames: true,
   });

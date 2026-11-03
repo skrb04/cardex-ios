@@ -5,7 +5,7 @@ import { ArrowLeftRight, ArrowRight, Check, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { RarityBadge } from "@/components/StatCard";
-import { rarityPoints } from "@/lib/carCatalog";
+import { formatPrice } from "@/lib/carCatalog";
 import {
   cancelTradeOffer,
   createTradeOffer,
@@ -72,7 +72,8 @@ function CardChip({
       <div className="min-w-0 flex-1">
         <p className="truncate font-display text-sm font-bold">{card.car.model}</p>
         <p className="truncate text-xs text-muted-foreground">
-          {card.car.make} · {card.car.year} · {rarityPoints(card.car.rarity)} pts
+          {card.car.make} · {card.car.year}
+          {formatPrice(card.car.price) ? ` · ${formatPrice(card.car.price)}` : ""}
         </p>
       </div>
       <RarityBadge rarity={card.car.rarity} />

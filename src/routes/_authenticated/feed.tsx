@@ -17,7 +17,7 @@ import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { NotificationBell } from "@/components/NotificationBell";
 import { SpotterProfileSheet } from "@/components/SpotterProfileSheet";
 import { RarityBadge } from "@/components/StatCard";
-import { carLabel } from "@/lib/carCatalog";
+import { carLabel, formatPrice } from "@/lib/carCatalog";
 import { announceCarOfTheDay } from "@/lib/notifications";
 import { getClanDaily, getFeed, type FeaturedCar } from "@/lib/feed.functions";
 import { CLANS_ENABLED } from "@/lib/featureFlags";
@@ -32,12 +32,12 @@ export const Route = createFileRoute("/_authenticated/feed")({
       {
         name: "description",
         content:
-          "See the cars your friends have caught, the daily Car of the Day pick, and where you sit on the points board.",
+          "See the cars your friends have caught, the daily Car of the Day pick, and where you rank by garage value.",
       },
       { property: "og:title", content: "Friends Feed — ApexGarage" },
       {
         property: "og:description",
-        content: "Your friends' catches, the daily Car of the Day, and the points board.",
+        content: "Your friends' catches, the daily Car of the Day, and the value leaderboard.",
       },
     ],
   }),
@@ -290,7 +290,7 @@ function FeedPage() {
                     </div>
                     <div className="shrink-0 text-right">
                       <span className="block font-data text-sm font-bold text-accent">
-                        {spotter.points} pts
+                        {formatPrice(spotter.totalValue) || "$0"}
                       </span>
                     </div>
                   </li>

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { RARITY_ORDER, carLabel, rarityPoints, type Rarity } from "@/lib/carCatalog";
+import { RARITY_ORDER, carLabel, formatPrice, type Rarity } from "@/lib/carCatalog";
 import { listSpots } from "@/lib/spots.functions";
 import { cn } from "@/lib/utils";
 
@@ -76,13 +76,13 @@ function GaragePage() {
   const totals = useMemo(() => {
     const byRarity = Object.fromEntries(RARITY_ORDER.map((r) => [r, 0])) as Record<Rarity, number>;
     let catches = 0;
-    let points = 0;
+    let totalValue = 0;
     for (const group of groupedSpots) {
       byRarity[group.representative.car.rarity] += 1;
       catches += group.totalTimesSpotted;
-      points += rarityPoints(group.representative.car.rarity);
+      totalValue += group.representative.car.price ?? 0;
     }
-    return { byRarity, catches, points };
+    return { byRarity, catches, totalValue };
   }, [groupedSpots]);
 
   const visible = useMemo(
@@ -99,7 +99,8 @@ function GaragePage() {
       <h1 className="font-bebas text-4xl uppercase leading-none">Garage</h1>
       <p className="mt-2 font-data text-[0.7rem] text-muted-foreground">
         {groupedSpots.length} {groupedSpots.length === 1 ? "car" : "cars"} discovered ·{" "}
-        {totals.catches} total {totals.catches === 1 ? "catch" : "catches"} · {totals.points} pts
+        {totals.catches} total {totals.catches === 1 ? "catch" : "catches"} ·{" "}
+        {formatPrice(totals.totalValue) || "$0"}
       </p>
 
       {/* The rarity counts double as the sort controls — tap one to filter,

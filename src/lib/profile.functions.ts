@@ -12,7 +12,8 @@ export interface SpotterProfile {
   id: string;
   displayName: string;
   friendCode: string | null;
-  points: number;
+  /** Sum of every caught car's current price_usd — "what my garage is worth today." Cars with no price yet count as $0. */
+  totalValue: number;
   carsCaught: number;
   /** Distinct days this spotter's own car has won the friends Car of the Day. */
   trophies: number;
@@ -27,6 +28,8 @@ export interface SpotterProfile {
     hp: number | null;
     zeroToSixty: number | null;
     topSpeed: number | null;
+    price: number | null;
+    previousPrice: number | null;
     photoUrl: string | null;
   } | null;
 }
@@ -52,7 +55,7 @@ export async function getSpotterProfile(
     id: string;
     displayName: string;
     friendCode: string | null;
-    points: number;
+    totalValue: number;
     carsCaught: number;
     trophies: number;
     clanName: string | null;
@@ -66,6 +69,8 @@ export async function getSpotterProfile(
       hp: number | null;
       zeroToSixty: number | null;
       topSpeed: number | null;
+      price: number | null;
+      previousPrice: number | null;
       photoPath: string | null;
     } | null;
   };
@@ -82,7 +87,7 @@ export async function getSpotterProfile(
     id: raw.id,
     displayName: raw.displayName,
     friendCode: raw.friendCode,
-    points: raw.points,
+    totalValue: raw.totalValue ?? 0,
     carsCaught: raw.carsCaught ?? 0,
     trophies: raw.trophies ?? 0,
     clanName: raw.clanName,
@@ -97,6 +102,8 @@ export async function getSpotterProfile(
           hp: raw.bestCar.hp,
           zeroToSixty: raw.bestCar.zeroToSixty,
           topSpeed: raw.bestCar.topSpeed,
+          price: raw.bestCar.price,
+          previousPrice: raw.bestCar.previousPrice,
           photoUrl,
         }
       : null,

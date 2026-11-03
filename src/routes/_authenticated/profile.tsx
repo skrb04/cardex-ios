@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Check, Copy, Pencil, Trophy } from "lucide-react";
 
 import { getSpotterProfile } from "@/lib/profile.functions";
+import { formatPrice } from "@/lib/carCatalog";
 import { requireUserId } from "@/lib/authUser";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -183,8 +184,8 @@ function ProfilePage() {
                   </span>
                 </div>
                 <span className="font-data text-base font-bold">
-                  {profile.points.toLocaleString()}{" "}
-                  <span className="text-muted-foreground">pts</span>
+                  {formatPrice(profile.totalValue) || "$0"}{" "}
+                  <span className="text-muted-foreground">value</span>
                 </span>
               </div>
             </div>
