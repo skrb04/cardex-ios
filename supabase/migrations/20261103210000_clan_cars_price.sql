@@ -1,10 +1,12 @@
 -- Carries price_usd/previous_price_usd through clan_cars() so the clan
 -- leaderboard can rank by garage value like the rest of the app now does,
--- instead of the old rarity->points table. New output columns are appended
--- at the end -- Postgres only allows CREATE OR REPLACE on a RETURNS TABLE
--- function when existing output columns keep their position, so this is not
--- just cosmetic ordering.
-CREATE OR REPLACE FUNCTION public.clan_cars()
+-- instead of the old rarity->points table. Postgres refuses to CREATE OR
+-- REPLACE a function whose output columns changed at all (SQLSTATE 42P13,
+-- "cannot change return type of existing function"), even just appending
+-- new ones at the end -- it has to be dropped and recreated instead.
+DROP FUNCTION IF EXISTS public.clan_cars();
+
+CREATE FUNCTION public.clan_cars()
  RETURNS TABLE(id uuid, user_id uuid, owner_name text, clan_id uuid, clan_name text, car_slug text, make text, model text, year text, color text, mods text, rarity text, hp integer, zero_to_sixty numeric, top_speed integer, engine text, drivetrain text, last_spotted_at timestamp with time zone, photo_path text, photo_count bigint, cotd_comment text, cotd_song jsonb, price_usd numeric, previous_price_usd numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
@@ -59,4 +61,6 @@ BEGIN
   WHERE cm.clan_id = my_clan
   ORDER BY s.last_spotted_at DESC;
 END;
-$function$
+$function$;
+
+grant execute on function public.clan_cars() to authenticated;
