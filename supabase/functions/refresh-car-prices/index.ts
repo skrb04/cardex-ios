@@ -29,8 +29,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { handlePreflight, jsonResponse } from "../_shared/cors.ts";
-import { callOpenAIChat, OpenAIError } from "../_shared/openai.ts";
 import { matchKnownCar } from "../_shared/lib/carKnowledge.ts";
+import { estimateCarPrice } from "../_shared/lib/priceEstimate.ts";
 
 /** How many distinct spot (make, model) pairs get re-matched concurrently. */
 const SPOT_CONCURRENCY = 8;
@@ -56,63 +56,6 @@ interface CarRow {
   horsepower: number | null;
 }
 
-async function estimatePrice(car: CarRow): Promise<number | null> {
-  const years = car.year_end ? `${car.year_start}-${car.year_end}` : `${car.year_start}-present`;
-  const name = [car.make, car.model, car.generation, car.trim].filter(Boolean).join(" ");
-
-  let payload;
-  try {
-    payload = await callOpenAIChat({
-      // Cheaper, non-vision model -- this is a plain text lookup, not a photo
-      // identification, so there's no reason to pay for gpt-4o's vision tier here.
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You estimate approximate current car prices in whole US dollars for a car-collecting app. " +
-            "Give the original MSRP for a model still sold new or recent enough that one is meaningful, " +
-            "or a reasonable current used/collector market value for an older or discontinued model. " +
-            "Always give your best estimate -- never refuse, and never answer with 0 unless the vehicle " +
-            "is entirely unknown to you.",
-        },
-        {
-          role: "user",
-          content: `${name} (${years})${car.rarity ? `, rarity tier: ${car.rarity}` : ""}${car.horsepower ? `, ${car.horsepower} hp` : ""}. What is this car worth today, in US dollars?`,
-        },
-      ],
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "report_price",
-            description: "Report the car's estimated current price in US dollars.",
-            parameters: {
-              type: "object",
-              additionalProperties: false,
-              properties: { price_usd: { type: "number" } },
-              required: ["price_usd"],
-            },
-          },
-        },
-      ],
-      tool_choice: { type: "function", function: { name: "report_price" } },
-    });
-  } catch (err) {
-    if (err instanceof OpenAIError) {
-      console.error("[refresh-car-prices]", car.id, name, err.message);
-      return null;
-    }
-    throw err;
-  }
-
-  const args = payload.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
-  if (!args) return null;
-  const parsed = JSON.parse(args) as { price_usd?: number };
-  const price = parsed.price_usd;
-  return typeof price === "number" && Number.isFinite(price) && price > 0 ? Math.round(price) : null;
-}
-
 async function runBatch(cars: CarRow[], supabase: ReturnType<typeof createClient>) {
   let updated = 0;
   let failed = 0;
@@ -120,7 +63,18 @@ async function runBatch(cars: CarRow[], supabase: ReturnType<typeof createClient
     const batch = cars.slice(i, i + CONCURRENCY);
     const results = await Promise.all(
       batch.map(async (car) => {
-        const price = await estimatePrice(car);
+        const yearRange = car.year_end
+          ? `${car.year_start}-${car.year_end}`
+          : `${car.year_start}-present`;
+        const price = await estimateCarPrice({
+          make: car.make,
+          model: car.model,
+          generation: car.generation,
+          trim: car.trim,
+          yearRange,
+          rarity: car.rarity,
+          hp: car.horsepower,
+        });
         if (price == null) return false;
         const { error } = await supabase
           .from("cars")

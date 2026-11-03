@@ -402,7 +402,11 @@ export async function identifyCar(photoDataUrls: string[]): Promise<IdentifyResu
     topSpeed: known?.topSpeed ?? parsed.top_speed ?? null,
     engine: known?.engine ?? parsed.engine ?? null,
     drivetrain: known?.drivetrain ?? parsed.drivetrain ?? null,
-    price: known?.price ?? parsed.price_usd ?? null,
+    // The AutoDex only ever prices a model once, for its whole generation --
+    // the AI's own estimate is asked for this exact scanned year, so it wins
+    // over that one static figure whenever it actually gave a usable number.
+    // Only fall back to the AutoDex price when the AI had no basis to guess.
+    price: parsed.price_usd && parsed.price_usd > 0 ? parsed.price_usd : (known?.price ?? null),
     previousPrice: known?.previousPrice ?? null,
     registryVerified: verified.verified,
     keepNames: Boolean(known),

@@ -37,6 +37,7 @@ import { resolveCarStats } from "../_shared/lib/carStats.ts";
 import { researchCar, type ResearchedCar } from "../_shared/lib/carResearch.ts";
 import { verifyVehicle } from "../_shared/lib/vehicleRef.ts";
 import { matchKnownCar } from "../_shared/lib/carKnowledge.ts";
+import { estimateCarPrice } from "../_shared/lib/priceEstimate.ts";
 
 // No subscription tiers exist yet (Superwall/IAP is still pending the paid
 // Apple Developer account), so every user shares one interim monthly cap,
@@ -116,7 +117,7 @@ async function resolveVehicle(
   // A rename replaces the card outright: the new identity is authoritative, so
   // no figure from the previous vehicle is ever inherited. Anything the new
   // source does not know is cleared rather than left behind.
-  const stats: ResolveVehicleStats = known
+  const baseStats: Omit<ResolveVehicleStats, "price"> = known
     ? {
         rarity: known.rarity ?? null,
         hp: known.hp ?? null,
@@ -124,12 +125,6 @@ async function resolveVehicle(
         topSpeed: known.topSpeed ?? null,
         engine: known.engine ?? null,
         drivetrain: known.drivetrain ?? null,
-        // Only the AutoDex library has ever priced a model -- neither fresh
-        // AI research nor the spec-database fallback below estimates a
-        // price (there's no photo in this text-only rename flow to base one
-        // on), so renaming to a model outside the AutoDex just leaves price
-        // unset rather than guessing.
-        price: known.price ?? null,
       }
     : researched
       ? {
@@ -139,7 +134,6 @@ async function resolveVehicle(
           topSpeed: researched.top_speed_mph ?? null,
           engine: researched.engine ?? null,
           drivetrain: researched.drivetrain ?? null,
-          price: null,
         }
       : {
           rarity: resolved?.rarity ?? null,
@@ -148,10 +142,22 @@ async function resolveVehicle(
           topSpeed: resolved?.topSpeed ?? null,
           engine: resolved?.engine ?? null,
           drivetrain: resolved?.drivetrain ?? null,
-          price: null,
         };
 
-  return { stats, researched };
+  // The AutoDex only ever prices a model once, for its whole generation --
+  // a rename always gives one specific year, so it gets its own fresh,
+  // year-specific estimate rather than inheriting that one static figure
+  // (or, for a model outside the AutoDex, being left unpriced entirely).
+  const price =
+    (await estimateCarPrice({
+      make,
+      model,
+      year,
+      rarity: baseStats.rarity,
+      hp: baseStats.hp,
+    })) ?? known?.price ?? null;
+
+  return { stats: { ...baseStats, price }, researched };
 }
 
 Deno.serve(async (req) => {

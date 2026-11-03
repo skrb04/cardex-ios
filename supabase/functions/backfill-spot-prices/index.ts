@@ -16,8 +16,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 import { handlePreflight, jsonResponse } from "../_shared/cors.ts";
-import { callOpenAIChat, OpenAIError } from "../_shared/openai.ts";
 import { matchKnownCar } from "../_shared/lib/carKnowledge.ts";
+import { estimateCarPrice } from "../_shared/lib/priceEstimate.ts";
 
 const CONCURRENCY = 8;
 
@@ -27,58 +27,6 @@ interface SpotGroup {
   year: string | null;
   rarity: string | null;
   hp: number | null;
-}
-
-async function estimatePrice(group: SpotGroup): Promise<number | null> {
-  let payload;
-  try {
-    payload = await callOpenAIChat({
-      model: "gpt-4o-mini",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You estimate approximate current car prices in whole US dollars for a car-collecting app. " +
-            "Give the original MSRP for a model still sold new or recent enough that one is meaningful, " +
-            "or a reasonable current used/collector market value for an older or discontinued model. " +
-            "Always give your best estimate -- never refuse, and never answer with 0 unless the vehicle " +
-            "is entirely unknown to you.",
-        },
-        {
-          role: "user",
-          content: `${group.make} ${group.model}${group.year ? ` (around ${group.year})` : ""}${group.rarity ? `, rarity tier: ${group.rarity}` : ""}${group.hp ? `, ${group.hp} hp` : ""}. What is this car worth today, in US dollars?`,
-        },
-      ],
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "report_price",
-            description: "Report the car's estimated current price in US dollars.",
-            parameters: {
-              type: "object",
-              additionalProperties: false,
-              properties: { price_usd: { type: "number" } },
-              required: ["price_usd"],
-            },
-          },
-        },
-      ],
-      tool_choice: { type: "function", function: { name: "report_price" } },
-    });
-  } catch (err) {
-    if (err instanceof OpenAIError) {
-      console.error("[backfill-spot-prices]", group.make, group.model, err.message);
-      return null;
-    }
-    throw err;
-  }
-
-  const args = payload.choices?.[0]?.message?.tool_calls?.[0]?.function?.arguments;
-  if (!args) return null;
-  const parsed = JSON.parse(args) as { price_usd?: number };
-  const price = parsed.price_usd;
-  return typeof price === "number" && Number.isFinite(price) && price > 0 ? Math.round(price) : null;
 }
 
 Deno.serve(async (req) => {
@@ -138,7 +86,13 @@ Deno.serve(async (req) => {
           let price = known?.price ?? null;
           const fromAutodex = price != null;
           if (price == null) {
-            price = await estimatePrice(group);
+            price = await estimateCarPrice({
+              make: group.make,
+              model: group.model,
+              year: group.year,
+              rarity: group.rarity,
+              hp: group.hp,
+            });
           }
           if (price == null) return { group, price: null, fromAutodex: false };
           return { group, price, fromAutodex };
